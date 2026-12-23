@@ -1,6 +1,14 @@
-import {randomBytes} from 'node:crypto'
-import {writeFileSync} from 'node:fs'
-const generate=()=>randomBytes(32).toString('hex')
-const password=randomBytes(15).toString('base64url')
-writeFileSync('.env.local', 'DESK_PASSWORD='+password+'\nSESSION_SECRET='+generate()+'\nOPENAI_API_KEY=\nOPENAI_MODEL=gpt-4.1-mini\nDESK_STORAGE=local\n',{flag:'wx',mode:0o600})
-console.log('Local desk password (keep private):',password)
+import { randomBytes } from "node:crypto";
+import { writeFileSync } from "node:fs";
+const generate = () => randomBytes(32).toString("hex");
+const password = randomBytes(15).toString("base64url");
+writeFileSync(
+  ".env.local",
+  "DESK_PASSWORD=" +
+    password +
+    "\nSESSION_SECRET=" +
+    generate() +
+    "\nOPENAI_API_KEY=\nOPENAI_MODEL=gpt-4.1-mini\nDESK_STORAGE=local\n",
+  { flag: "wx", mode: 0o600 },
+);
+console.log("Local desk password (keep private):", password);
