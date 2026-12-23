@@ -1,0 +1,104 @@
+import { rmSync } from "node:fs";
+import { test, expect } from "@playwright/test";
+test("protect every endpoint", async ({ request }) => {
+  for (const path of ["tickets", "draft"])
+    expect((await request.post("/api/" + path)).status()).toBe(401);
+  expect((await request.get("/api/tickets")).status()).toBe(401);
+});
+for (const width of [1440, 820, 375]) {
+  test("agent workflow at " + width, async ({ page }) => {
+    rmSync(".data/test.json", { force: true });
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => {
+      if (m.text().includes("Content Security Policy")) errors.push(m.text());
+    });
+    await page.setViewportSize({ width, height: 930 });
+    await page.goto("/queue");
+    if (width === 1440)
+      await page.screenshot({ path: "test-results/login.png" });
+    await expect(page).toHaveURL(/login/);
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    await page.getByLabel("Desk password").fill(process.env.TEST_DESK_PASS!);
+    await button("Sign in").click();
+    await expect(button("New ticket")).toBeEnabled();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page.screenshot({
+      path: "test-results/overview-" + width + ".png",
+      fullPage: true,
+    });
+    await button("Next page").click();
+    await expect(page.getByText(/Page 2 of/)).toBeVisible();
+    await page.getByLabel("Sort tickets").selectOption("Priority");
+    await page.getByLabel("Filter status").selectOption("Open");
+    const search = page.getByLabel("Search tickets");
+    await search.fill("xyzabc");
+    await expect(button("Clear filters")).toBeVisible();
+    await search.fill("Mira");
+    await button("Export stuck at 90%").click();
+    await page.getByLabel("Reply draft").fill("");
+    if (width === 1440)
+      await page.screenshot({ path: "test-results/editor.png" });
+    await button("Draft with AI").click();
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+      "AI unavailable",
+    );
+    await page.getByLabel("Reply draft").fill("Please share the file size.");
+    await button("Save changes").click();
+    await expect(page.getByText("Changes saved.")).toBeVisible();
+    await page.reload();
+    await search.fill("Mira");
+    await button("Export stuck at 90%").click();
+    await expect(page.getByLabel("Reply draft")).toHaveValue(
+      "Please share the file size.",
+    );
+    await button("Close").click();
+    await button("New ticket").click();
+    await page.getByLabel("Customer", { exact: true }).fill("Test user");
+    await page.getByLabel("Subject", { exact: true }).fill("Example " + width);
+    await page.getByLabel("Message").fill("Where can I find settings?");
+    await button("Create ticket").click();
+    await expect(button("Example " + width)).toBeVisible();
+    await page.getByRole("link", { name: "Tickets" }).click();
+    await expect(
+      page.getByRole("heading", { name: "All tickets" }),
+    ).toBeVisible();
+    await button("Sign out").click();
+    await expect(page).toHaveURL(/login/);
+    expect(errors).toEqual([]);
+  });
+}
+test("reject invalid credentials, invalid data and stale writes", async ({
+  request,
+}) => {
+  const auth = "/api/session",
+    api = "/api/tickets";
+  expect(
+    (await request.post(auth, { data: { password: "invalid" } })).status(),
+  ).toBe(401);
+  expect(
+    (
+      await request.post(auth, {
+        data: { password: process.env.TEST_DESK_PASS },
+      })
+    ).ok(),
+  ).toBe(true);
+  const { rows, revision } = await (await request.get(api)).json();
+  const ticket = rows[0];
+  expect(
+    (
+      await request.post(api, {
+        data: { revision, ticket: { ...ticket, status: "invalid" } },
+      })
+    ).status(),
+  ).toBe(400);
+  expect((await request.post(api, { data: { revision, ticket } })).ok()).toBe(
+    true,
+  );
+  expect(
+    (await request.post(api, { data: { revision, ticket } })).status(),
+  ).toBe(409);
+});

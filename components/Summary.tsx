@@ -18,7 +18,7 @@ export function Summary({
         <p>
           {urgent === 1 ? "Ticket needs attention" : "Tickets need attention"}
         </p>
-        <button onClick={() => choose("urgent")}>Review tickets ↗</button>
+        <button onClick={() => choose("urgent")}>Review tickets</button>
         <svg aria-hidden="true" viewBox="0 0 200 200">
           {Array.from({ length: 17 }, (_, i) => (
             <ellipse
