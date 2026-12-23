@@ -1,0 +1,15 @@
+added 250 packages in 18s
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+▲ Next.js 16.5.3 (webpack)
+✓ Running next.config took 30ms
+✓ Compiled successfully in 4.9s
+  Finished TypeScript in 3.5s ...
+✓ Generating static pages using 8 workers (4/4) in 207ms
+Running 5 tests using 1 worker
+  ✓  1 tests/browser/desk.spec.ts:3:1 › protect every endpoint (109ms)
+  ✓  2 tests/browser/desk.spec.ts:9:3 › agent workflow at 1440 (3.0s)
+  ✓  3 tests/browser/desk.spec.ts:9:3 › agent workflow at 820 (2.3s)
+  ✓  4 tests/browser/desk.spec.ts:9:3 › agent workflow at 375 (2.6s)
+  ✓  5 tests/browser/desk.spec.ts:74:1 › reject invalid credentials, invalid data and stale writes (95ms)
+  5 passed (10.1s)

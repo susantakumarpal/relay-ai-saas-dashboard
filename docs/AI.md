@@ -1,0 +1,23 @@
+# AI integration and development record
+
+## Assistant workflow
+
+ChatGPT Codex generated the implementation, ran local checks and revised the code. The user supplied requirements in stages. These are reusable summaries of the engineering tasks, not a claim that the owner personally executed prompts in other coding tools.
+
+| Example prompt | Review and improvement |
+| --- | --- |
+| Build a fresh React and Next.js dashboard that can run on Netlify with working AI. | Chose a support queue. Kept local files for development and added Netlify Blobs for persistence across function calls. |
+| Review authentication and data mutations. What happens when two tabs overwrite one ticket? | Checked each protected handler. Added a revision check and conditional writes. Invalid fields return 400 and stale edits return 409. |
+| Test the phone layout and AI provider failure without billing the user. | Scoped the error assertion to the dialog to avoid matching the framework route announcer. Removed an unsupported arrow glyph found in Chromium. |
+
+## Runtime prompt and data flow
+
+Read lib/ai.ts for the exact instructions. The prompt asks for a short, empathetic reply based on the subject and message. It limits clarifying questions and discourages unsupported promises. The two fields are serialized separately from developer instructions. Customer names, IDs, drafts and passwords are excluded as separate fields. Anything typed inside a message can still reach the provider.
+
+Draft with AI calls POST /api/draft after sign-in. It retrieves the saved ticket from storage and requests fresh text using OpenAI Responses with store disabled, an 18-second timeout and 500 output tokens. The feature renders the complete dynamic response. It does not stream. Partial output, provider errors and missing keys produce user-facing errors. Existing draft replacement requires confirmation. Saving writes the agent's reviewed text only to the desk.
+
+## Owner review before submission
+
+1. Trace the protected page, the API check and the edit form. Explain why the browser cannot choose a provider key.
+2. Run the live checks in CHECKS.md. Test two different fictional issues. Record sanitized evidence of output relevance and one manual correction.
+3. Inspect code changes and commit your own reviewed improvements. Disclose AI assistance accurately. Do not present simulated responses as live evidence.
