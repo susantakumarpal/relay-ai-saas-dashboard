@@ -15,4 +15,4 @@ export function proxy(req: NextRequest) {
   res.headers.set("Referrer-Policy", "no-referrer");
   return res;
 }
-export const config = { matcher: ["/", "/queue", "/login"] };
+export const config = { matcher: ["/", "/queue", "/analytics", "/login"] };

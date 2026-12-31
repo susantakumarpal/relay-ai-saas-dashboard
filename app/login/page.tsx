@@ -13,10 +13,10 @@ export default function Login() {
           e.preventDefault();
           setBusy(true);
           try {
-            await request("session", {
+            const session = await request("session", {
               password: new FormData(e.currentTarget).get("password"),
             });
-            location.replace("/");
+            location.replace(session.role === "viewer" ? "/analytics" : "/");
           } catch (err) {
             setError((err as Error).message);
             setBusy(false);

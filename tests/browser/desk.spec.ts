@@ -102,3 +102,42 @@ test("reject invalid credentials, invalid data and stale writes", async ({
     (await request.post(api, { data: { revision, ticket } })).status(),
   ).toBe(409);
 });
+test("viewer sees only aggregate analytics", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Desk password").fill(process.env.TEST_VIEWER_PASS!);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/analytics/);
+  await expect(page.getByText("Resolved share")).toBeVisible();
+  expect((await page.request.get("/api/tickets")).status()).toBe(403);
+  for (const endpoint of ["tickets", "draft"])
+    expect(
+      (
+        await page.request.post("/api/" + endpoint, { data: { summary: true } })
+      ).status(),
+    ).toBe(403);
+  await expect(page.getByText("Generate briefing")).toHaveCount(0);
+});
+test("filtered export, analytics and missing provider", async ({ page }) => {
+  rmSync(".data/test.json", { force: true });
+  await page.request.post("/api/session", {
+    data: { password: process.env.TEST_DESK_PASS },
+  });
+  await page.goto("/");
+  await page.getByLabel("Search tickets").fill("Mira");
+  const download = page.waitForEvent("download");
+  await page.getByText("Export CSV").click();
+  const csv = await (await download).path();
+  const { readFileSync } = await import("node:fs");
+  expect(readFileSync(csv, "utf8").split("\r\n")).toHaveLength(2);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".paper tbody tr")).toHaveCount(1);
+  await expect(page.locator(".paper")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await page.getByText("Analytics", { exact: true }).click();
+  await expect(page.getByText("25%")).toBeVisible();
+  await page.screenshot({ path: "test-results/analytics.png", fullPage: true });
+  await page.getByText("Generate briefing").click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "AI unavailable" }),
+  ).toBeVisible();
+});

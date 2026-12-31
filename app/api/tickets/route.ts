@@ -1,4 +1,4 @@
-import { authorized, error, input } from "../../../lib/auth";
+import { role, error, input } from "../../../lib/auth";
 import { valid, Ticket } from "../../../lib/desk";
 import { read, save } from "../../../lib/store";
 const conflict = () =>
@@ -6,7 +6,9 @@ const conflict = () =>
 const failure = () =>
   error("Storage unavailable. Check DESK_STORAGE and retry.", 503);
 export async function GET() {
-  if (!(await authorized())) return error("Sign in again.", 401);
+  const user = await role();
+  if (user === "viewer") return error("Agent access required.", 403);
+  if (!user) return error("Sign in again.", 401);
   try {
     return Response.json(await read(), {
       headers: { "Cache-Control": "private, no-store" },
@@ -16,7 +18,9 @@ export async function GET() {
   }
 }
 export async function POST(req: Request) {
-  if (!(await authorized())) return error("Sign in again.", 401);
+  const user = await role();
+  if (user === "viewer") return error("Agent access required.", 403);
+  if (!user) return error("Sign in again.", 401);
   const body = await input(req).catch(() => null);
   if (!valid(body?.ticket)) return error("Check all fields and lengths.", 400);
   try {

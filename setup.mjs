@@ -6,6 +6,8 @@ writeFileSync(
   ".env.local",
   "DESK_PASSWORD=" +
     password +
+    "\nVIEWER_PASSWORD=" +
+    randomBytes(15).toString("base64url") +
     "\nSESSION_SECRET=" +
     generate() +
     "\nOPENAI_API_KEY=\nOPENAI_MODEL=gpt-4.1-mini\nDESK_STORAGE=local\n",

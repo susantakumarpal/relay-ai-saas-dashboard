@@ -492,3 +492,53 @@ article {
     padding: 11px;
   }
 }
+
+.reports {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #12664f;
+}
+.paper {
+  display: none;
+}
+@media print {
+  body {
+    background: white;
+  }
+  .shell,
+  .desk,
+  .paper {
+    display: block !important;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+  .shell > aside,
+  .desk > :not(.paper) {
+    display: none !important;
+  }
+  .paper table {
+    table-layout: auto;
+    width: 100%;
+    min-width: 0;
+  }
+  .paper tr {
+    display: table-row;
+    break-inside: avoid;
+  }
+  .paper thead {
+    display: table-header-group;
+  }
+  .paper :is(td, th) {
+    display: table-cell !important;
+    width: auto !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 8px 4px;
+    color: black;
+  }
+}

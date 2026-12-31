@@ -1,17 +1,29 @@
-import { authorized, error, input } from "../../../lib/auth";
+import { role, error, input } from "../../../lib/auth";
+import { metrics } from "../../../lib/metrics";
 import { read } from "../../../lib/store";
 import { generate } from "../../../lib/ai";
 export async function POST(req: Request) {
-  if (!(await authorized())) return error("Sign in again.", 401);
+  const user = await role();
+  if (user === "viewer") return error("Agent access required.", 403);
+  if (!user) return error("Sign in again.", 401);
   const body = await input(req).catch(() => null);
-  if (!Number.isInteger(body?.id)) return error("Select a ticket.", 400);
+  if (
+    body?.summary !== true &&
+    (!Number.isSafeInteger(body?.id) || body.id <= 0)
+  )
+    return error("Select a ticket.", 400);
   if (!process.env.OPENAI_API_KEY)
     return error(
       "AI unavailable. Add OPENAI_API_KEY on the server. You can still write a reply.",
       503,
     );
   try {
-    const t = (await read()).rows.find((t) => t.id === body.id);
+    const { rows } = await read();
+    if (body.summary === true)
+      return Response.json({
+        draft: await generate("", JSON.stringify(metrics(rows)), true),
+      });
+    const t = rows.find((t) => t.id === body.id);
     if (!t) return error("Ticket not found.", 404);
     return Response.json({ draft: await generate(t.subject, t.body) });
   } catch {

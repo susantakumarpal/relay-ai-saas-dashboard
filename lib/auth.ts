@@ -9,19 +9,39 @@ export function equal(a: string, b: string) {
   const digest = (v: string) => createHash("sha256").update(v).digest();
   return timingSafeEqual(digest(a), digest(b));
 }
-export function token(end: number) {
+type Role = "agent" | "viewer";
+export function viewerEnabled() {
+  const v = process.env.VIEWER_PASSWORD;
+  return !!v && v.length >= 20 && v !== process.env.DESK_PASSWORD;
+}
+export function token(end: number, user: Role) {
+  const prefix = end + "." + user;
+  const key =
+    user === "agent" ? process.env.DESK_PASSWORD : process.env.VIEWER_PASSWORD;
   return (
-    end +
+    prefix +
     "." +
     createHmac("sha256", process.env.SESSION_SECRET!)
-      .update(end + ":" + process.env.DESK_PASSWORD)
+      .update(prefix + ":" + key)
       .digest("hex")
   );
 }
-export async function authorized() {
+export async function role(): Promise<Role | null> {
   const value = (await cookies()).get("relay")?.value || "";
-  const end = Number(value.split(".")[0]);
-  return configured() && end > Date.now() && equal(value, token(end));
+  const [expires, user] = value.split(".");
+  const end = Number(expires);
+  if (
+    !configured() ||
+    !Number.isSafeInteger(end) ||
+    end <= Date.now() ||
+    (user !== "agent" && user !== "viewer") ||
+    (user === "viewer" && !viewerEnabled())
+  )
+    return null;
+  return equal(value, token(end, user)) ? user : null;
+}
+export async function authorized() {
+  return (await role()) === "agent";
 }
 export async function input(req: Request) {
   if (

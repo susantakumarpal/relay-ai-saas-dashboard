@@ -106,6 +106,8 @@ export function selectTickets(
 export function valid(t: Ticket) {
   return (
     !!t &&
+    Number.isSafeInteger(t.id) &&
+    t.id >= 0 &&
     [t.name, t.subject, t.body, t.draft].every(
       (x, i) =>
         typeof x === "string" &&

@@ -1,4 +1,5 @@
 "use client";
+import { downloadCSV } from "../lib/export";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -132,6 +133,50 @@ export default function Desk({ queue }: { queue: boolean }) {
             New ticket
           </button>
         </header>
+        <div className="reports">
+          <Link href="/analytics">Analytics</Link>
+          <a href="/Relay-Guide.pdf" download>
+            Guide (PDF)
+          </a>
+          <button
+            disabled={!!busy || !list.length}
+            onClick={() => downloadCSV(list)}
+          >
+            Export CSV
+          </button>
+          <button
+            disabled={!!busy || !list.length}
+            onClick={() => window.print()}
+          >
+            Print / PDF
+          </button>
+        </div>
+        <section className="paper">
+          <h1>Relay | Ticket report</h1>
+          <p>
+            {list.length} matching tickets · {sort}
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Priority</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((t) => (
+                <tr key={t.id}>
+                  <td>{t.id}</td>
+                  <td>{t.subject}</td>
+                  <td>{t.status}</td>
+                  <td>{t.priority}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
         {!edit && alert}
         <div role="status">{note || (!edit && busy ? busy + "…" : "")}</div>
         {data && !queue && <Summary rows={rows} choose={choose} />}
