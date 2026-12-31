@@ -61,6 +61,8 @@ git push -u origin main
 
 ## Evaluation materials
 
+The [Figma design file](docs/Relay.fig) includes desktop, tablet, mobile, login, editor and analytics frames. Text layers are editable over image backgrounds. Direct Figma import has not been verified.
+
 Open docs/Presentation.html in a browser and use Page Down. See docs/DESIGN.md for UI choices, docs/AI.md for the AI workflow and docs/CHECKS.md for work, evidence and limitations. Review every file before submission.
 
 References: [Next.js on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/), [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/), [OpenAI Responses](https://platform.openai.com/docs/api-reference/responses).
