@@ -14,7 +14,7 @@ ChatGPT Codex generated the implementation, ran local checks and revised the cod
 
 Read lib/ai.ts for the exact instructions. The prompt asks for a short, empathetic reply based on the subject and message. It limits clarifying questions and discourages unsupported promises. The two fields are serialized separately from developer instructions. Customer names, IDs, drafts and passwords are excluded as separate fields. Anything typed inside a message can still reach the provider.
 
-Draft with AI calls POST /api/draft after sign-in. It retrieves the saved ticket from storage and requests fresh text using OpenAI Responses with store disabled, an 18-second timeout and 500 output tokens. The feature renders the complete dynamic response. It does not stream. Partial output, provider errors and missing keys produce user-facing errors. Existing draft replacement requires confirmation. Saving writes the agent's reviewed text only to the desk.
+Draft with AI calls POST /api/draft after sign-in. It retrieves the saved ticket from storage and requests fresh text using Gemini generateContent with an 18-second timeout and a 1,024-token output limit. The feature renders the complete dynamic response. It does not stream. Partial output, provider errors and missing keys produce user-facing errors. Existing draft replacement requires confirmation. Saving writes the agent's reviewed text only to the desk.
 
 ## Owner review before submission
 
@@ -26,4 +26,10 @@ Draft with AI calls POST /api/draft after sign-in. It retrieves the saved ticket
 
 Example development prompt summary: add role-based analytics, validate ticket identifiers, and verify that a viewer cannot request tickets or model output. Review found the original single password gave all signed-in users the same access. The updated signed role and server checks restrict viewers to aggregate analytics. Browser tests assert HTTP 403 for restricted actions.
 
-Generate briefing uses the same configured Responses model as the draft action (default gpt-4.1-mini). The server computes counts from saved rows and asks for two sentences and a triage action without inventing trends. No ticket text is sent for this action. Compare the result with the snapshot after refreshing. Live provider verification remains pending.
+Generate briefing uses the same configured Gemini model as the draft action (default gemini-3.1-flash-lite). The server computes counts from saved rows and asks for two sentences and a triage action without inventing trends. No ticket text is sent for this action. Compare the result with the snapshot after refreshing. Live provider verification remains pending.
+
+## Gemini setup and privacy
+
+Use https://aistudio.google.com/apikey with an eligible Free Tier project. Confirm the tier before creating the key. A paid project can incur charges. Requests go to the Google Gemini generateContent endpoint with a server-only x-goog-api-key header. There is no alternate provider or automatic retry. Use fictional tickets only. Never include credentials or personal information. On a quota error, check the project's limits and wait before retrying.
+
+For a live check, sign in as an agent, select an existing ticket, generate and edit a draft, save and reload it. Open Analytics and select Generate briefing. Compare the response with the current counts. Check Gemini usage in AI Studio, and verify that a viewer cannot access either action.

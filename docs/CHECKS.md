@@ -13,7 +13,7 @@ Clean installation with npm ci, Node 24.24.0, Next 16.5.3 and production webpack
 | Dependency install, Next build and strict TypeScript | Passed | Production routes compiled |
 | Vitest logic | 3 passed | Customer and status filter, oldest order, field constraints |
 | React Testing Library | 1 passed | Urgent count and clicking Open |
-| Vitest AI adapter | 2 passed | Simulated completed response and 429 failure |
+| Vitest Gemini adapter | 5 passed | Simulated draft, aggregate briefing, incomplete output, quota error and missing key |
 | Playwright authorization | 1 passed | Anonymous GET and protected POSTs return 401 |
 | Playwright workflows | 3 passed | 1440, 820 and 375 CSS pixels wide |
 | Playwright input and concurrency | 1 passed | Invalid password, bad status, valid update and stale revision |

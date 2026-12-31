@@ -1,0 +1,11 @@
+RELAY | Windows, Node.js 24
+
+1. Extract the entire ZIP into a fresh folder. Open relay and double-click Start-Relay.cmd.
+2. Wait for the first build. Open http://127.0.0.1:3000 and sign in with DESK_PASSWORD from .env.local.
+3. For AI, create a private Free Tier key at https://aistudio.google.com/apikey.
+   Stop the server with Ctrl+C. Edit .env.local in VS Code. Paste the key after GEMINI_API_KEY= and save.
+   Leave GEMINI_MODEL=gemini-3.1-flash-lite. Start-Relay.cmd again.
+4. Open a saved fictional ticket and click Draft with AI. Then open Analytics and click Generate briefing.
+5. Follow README.md for GitHub and Netlify. Configure the same Gemini variable names for Netlify Functions
+   and redeploy. Use fresh production desk credentials. Never publish .env.local or your key.
+6. Check docs/CHECKS.md before submission. Live verification requires your own credentials.

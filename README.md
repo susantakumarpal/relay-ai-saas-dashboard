@@ -4,6 +4,8 @@ Relay gives a small support team one password-protected queue for triage and rep
 
 ## Windows and local development
 
+For the Windows launcher and Gemini key setup, see [START-HERE.txt](START-HERE.txt). Use a fresh extraction so a cached build cannot load an earlier version.
+
 Use Node.js 24 and npm. Extract the ZIP first. Open the relay folder containing package.json in VS Code and run in PowerShell.
 
 ```powershell
@@ -12,7 +14,7 @@ node setup.mjs
 npm run dev
 ```
 
-Open http://localhost:3000 and enter the generated desk password. Setup writes .env.local once and refuses to overwrite it. Add a funded OpenAI API key to OPENAI_API_KEY in that file and restart the server for AI. Adjust OPENAI_MODEL if your account uses another Responses-compatible text model. Never paste secrets in chat or commit them. Use fictional tickets only.
+Open http://localhost:3000 and enter the generated desk password. Setup writes .env.local once and refuses to overwrite it. Add a Google AI Studio Gemini API key to GEMINI_API_KEY in that file and restart the server for AI. Adjust GEMINI_MODEL if your account uses another Gemini-compatible text model. Never paste secrets in chat or commit them. Use fictional tickets only.
 
 For a production check, stop development with Ctrl+C and run the following.
 
@@ -32,7 +34,7 @@ Tests use an isolated local test file, generated credentials and no live AI key.
 - components/Desk.tsx owns interaction state and native modal forms. Summary displays live counts. request.ts centralizes fetch errors and expired sessions. lib/desk.ts holds shared validation and selectors. Tailwind handles layout utilities alongside reusable CSS in app/globals.css.
 - POST /api/session issues an eight-hour signed HttpOnly cookie. Send a JSON password to sign in or logout set to true to clear it. lib/auth.ts checks the signature and expiry on every protected route. proxy.ts applies a per-request script nonce.
 - GET /api/tickets returns rows and revision. POST accepts ticket and revision. Set id to zero to create. Existing edits only update status, priority and draft. A stale revision yields 409. Copy unsaved text before closing and refreshing. lib/store.ts uses conditional writes on Netlify Blobs or a local development file.
-- POST /api/draft accepts a saved ticket ID. The server retrieves the message and subject and calls OpenAI Responses. The browser receives only a draft or a safe error. See docs/AI.md.
+- POST /api/draft accepts a saved ticket ID. The server retrieves the message and subject and calls Gemini generateContent. The browser receives only a draft or a safe error. See docs/AI.md.
 
 ## GitHub and Netlify
 
@@ -53,8 +55,8 @@ git push -u origin main
 | DESK_STORAGE | blobs |
 | DESK_PASSWORD | Random private desk password, at least 20 characters |
 | SESSION_SECRET | Independent random secret, at least 32 characters |
-| OPENAI_API_KEY | Private OpenAI project key with available quota |
-| OPENAI_MODEL | gpt-4.1-mini or another enabled compatible model |
+| GEMINI_API_KEY | Private Gemini project key with available quota |
+| GEMINI_MODEL | gemini-3.1-flash-lite or another enabled compatible model |
 
 3. Deploy after configuring the variables. Redeploy after changing them. GitHub Actions runs tests on push and pull request. Netlify handles deployment on connected branch pushes. Require passing checks before merging to main in GitHub if you need a release gate.
 4. Follow docs/CHECKS.md on the live domain. Share the public URL and GitHub link with evaluators. Arrange temporary sign-in privately and rotate both desk credentials afterwards. Keep repository secrets and provider credentials private.
@@ -65,7 +67,7 @@ The [Figma design file](docs/Relay.fig) includes desktop, tablet, mobile, login,
 
 Open docs/Presentation.html in a browser and use Page Down. See docs/DESIGN.md for UI choices, docs/AI.md for the AI workflow and docs/CHECKS.md for work, evidence and limitations. Review every file before submission.
 
-References: [Next.js on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/), [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/), [OpenAI Responses](https://platform.openai.com/docs/api-reference/responses).
+References: [Next.js on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/), [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/), [Gemini generateContent](https://ai.google.dev/api/generate-content).
 
 ## Updated assessment package
 
