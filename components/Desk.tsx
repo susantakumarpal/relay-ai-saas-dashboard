@@ -1,4 +1,5 @@
 "use client";
+import Assistant from "./Assistant";
 import { downloadCSV } from "../lib/export";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
@@ -448,6 +449,7 @@ export default function Desk({ queue }: { queue: boolean }) {
           </form>
         )}
       </dialog>
+      <Assistant />
     </div>
   );
 }

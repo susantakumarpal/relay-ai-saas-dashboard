@@ -1,3 +1,4 @@
+import Assistant from "../../components/Assistant";
 import { role } from "../../lib/auth";
 import { read } from "../../lib/store";
 import { redirect } from "next/navigation";
@@ -43,6 +44,7 @@ export default async function Analytics() {
           </div>
         ))}
       </section>
+      {user === "agent" && <Assistant />}
       <Controls
         agent={user === "agent"}
         model={process.env.GEMINI_MODEL || "gemini-3.1-flash-lite"}

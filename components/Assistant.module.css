@@ -1,0 +1,131 @@
+.launch {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #103a30;
+  color: #cef294;
+  border-radius: 30px;
+  padding: 13px 20px;
+  box-shadow: 0 5px 18px #103a3040;
+  z-index: 10;
+}
+.launch:hover,
+.top button:hover {
+  color: white;
+}
+:global(main):has(.launch),
+:global(.shell):has(.launch) {
+  padding-bottom: 90px;
+}
+.window {
+  position: fixed;
+  inset: auto 20px 20px auto;
+  margin: 0;
+  width: min(410px, calc(100vw - 32px));
+  height: min(590px, 92dvh);
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 12px 48px #103a3033;
+}
+.window[open] {
+  display: flex;
+  flex-direction: column;
+}
+.top,
+.form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 20px;
+}
+.top {
+  background: #103a30;
+  color: #cef294;
+}
+.top h2 {
+  margin-right: auto;
+  color: white;
+}
+.top button {
+  min-width: 36px;
+}
+.stats {
+  background: #e9f5da;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.log {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  padding: 20px;
+}
+.log h2 {
+  margin: 10px 0;
+}
+.chip {
+  border-radius: 12px;
+  border: 1px solid #c2d6cc;
+  padding: 10px 14px;
+  color: #12664f;
+  margin: 12px 0;
+  text-align: left;
+}
+.question,
+.reply {
+  padding: 12px 15px;
+  border-radius: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  width: fit-content;
+  max-width: 94%;
+  margin-bottom: 14px;
+}
+.question {
+  margin-left: auto;
+  background: #12664f;
+  color: white;
+}
+.reply {
+  background: #f2f5f3;
+}
+.form {
+  border-top: 1px solid #dae4df;
+  padding-bottom: 10px;
+}
+.form input {
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+}
+.form button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #103a30;
+  color: white;
+}
+.note {
+  padding: 0 20px 16px;
+  color: #476359;
+}
+@media (max-width: 540px) {
+  .window {
+    right: 16px;
+    bottom: 12px;
+  }
+  .stats {
+    font-size: 12px;
+  }
+  .launch {
+    bottom: 14px;
+    right: 14px;
+  }
+}
+@media print {
+  .window[open],
+  .launch {
+    display: none !important;
+  }
+}
