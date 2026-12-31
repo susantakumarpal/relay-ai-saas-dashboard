@@ -12,9 +12,9 @@ export async function POST(req: Request) {
     (!Number.isSafeInteger(body?.id) || body.id <= 0)
   )
     return error("Select a ticket.", 400);
-  if (!process.env.OPENAI_API_KEY)
+  if (!process.env.GEMINI_API_KEY?.trim())
     return error(
-      "AI unavailable. Add OPENAI_API_KEY on the server. You can still write a reply.",
+      "AI unavailable. Add GEMINI_API_KEY on the server. You can still write a reply.",
       503,
     );
   try {
@@ -26,7 +26,19 @@ export async function POST(req: Request) {
     const t = rows.find((t) => t.id === body.id);
     if (!t) return error("Ticket not found.", 404);
     return Response.json({ draft: await generate(t.subject, t.body) });
-  } catch {
+  } catch (e) {
+    if (e instanceof Error && e.message === "quota")
+      return error(
+        "Gemini request limit reached. Check your free quota or try later.",
+        429,
+      );
+    if (e instanceof Error && e.name === "TimeoutError")
+      return error("Gemini timed out. Try again later.", 504);
+    if (e instanceof Error && e.message === "incomplete")
+      return error(
+        "No complete Gemini response. Revise the input or try again.",
+        502,
+      );
     return error(
       "Draft unavailable. Check provider access, quota and connection, then retry.",
       502,

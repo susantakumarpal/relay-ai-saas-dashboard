@@ -45,7 +45,7 @@ export default async function Analytics() {
       </section>
       <Controls
         agent={user === "agent"}
-        model={process.env.OPENAI_MODEL || "gpt-4.1-mini"}
+        model={process.env.GEMINI_MODEL || "gemini-3.1-flash-lite"}
       />
     </main>
   );

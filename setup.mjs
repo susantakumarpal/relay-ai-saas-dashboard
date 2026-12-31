@@ -10,7 +10,7 @@ writeFileSync(
     randomBytes(15).toString("base64url") +
     "\nSESSION_SECRET=" +
     generate() +
-    "\nOPENAI_API_KEY=\nOPENAI_MODEL=gpt-4.1-mini\nDESK_STORAGE=local\n",
+    "\nGEMINI_API_KEY=\nGEMINI_MODEL=gemini-3.1-flash-lite\nDESK_STORAGE=local\n",
   { flag: "wx", mode: 0o600 },
 );
 console.log("Local desk password (keep private):", password);

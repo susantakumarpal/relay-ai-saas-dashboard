@@ -436,7 +436,7 @@ export default function Desk({ queue }: { queue: boolean }) {
                   {busy === "Drafting" ? "Drafting…" : "Draft with AI"}
                 </button>
                 <small>
-                  AI sends the subject and message to OpenAI. Review for
+                  AI sends the subject and message to Gemini. Review for
                   accuracy. Saving does not send email.
                 </small>
               </>
