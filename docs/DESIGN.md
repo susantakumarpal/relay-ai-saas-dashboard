@@ -20,3 +20,7 @@ The agent's first decision is which unresolved ticket to open. The overview puts
 - All tickets uses the same table with ten rows per page. Overview shows five.
 
 The inline SVG illustration scales without an image request. The status bar has corresponding text counts. Loading, empty results, API errors and save confirmation remain visible in context. A full assistive technology audit remains pending.
+
+## Analytics and reports
+
+[Analytics](analytics.png) uses six labelled progress bars and visible numeric values. Each count uses the whole queue as its denominator. The briefing is agent-only. The overview links to a public [illustrated guide](../public/Relay-Guide.pdf). CSV and print use the complete filtered list. The screenshots and specifications provide equivalent design documentation. A native Figma file is not included.

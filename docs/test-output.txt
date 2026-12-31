@@ -1,15 +1,74 @@
-added 250 packages in 18s
- Test Files  1 passed (1)
-      Tests  6 passed (6)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> vitest run tests/unit
+
+
+ RUN  v4.1.12 relay
+
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  16:32:38
+   Duration  1.42s (transform 140ms, setup 0ms, import 293ms, tests 85ms, environment 583ms)
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> build
+> next build --webpack
+
 ▲ Next.js 16.5.3 (webpack)
-✓ Running next.config took 30ms
-✓ Compiled successfully in 4.9s
+✓ Running next.config took 35ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.6s
+  Running TypeScript ...
   Finished TypeScript in 3.5s ...
-✓ Generating static pages using 8 workers (4/4) in 207ms
-Running 5 tests using 1 worker
-  ✓  1 tests/browser/desk.spec.ts:3:1 › protect every endpoint (109ms)
-  ✓  2 tests/browser/desk.spec.ts:9:3 › agent workflow at 1440 (3.0s)
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/4) ...
+  Generating static pages using 8 workers (1/4) 
+  Generating static pages using 8 workers (2/4) 
+  Generating static pages using 8 workers (3/4) 
+✓ Generating static pages using 8 workers (4/4) in 438ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /analytics
+├ ƒ /api/draft
+├ ƒ /api/session
+├ ƒ /api/tickets
+├ ƒ /login
+└ ƒ /queue
+
+
+ƒ Proxy (Middleware)
+
+ƒ  (Dynamic)  server-rendered on demand
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> e2e
+> playwright test
+
+[WebServer] (node:270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:295) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/desk.spec.ts:3:1 › protect every endpoint (124ms)
+  ✓  2 tests/browser/desk.spec.ts:9:3 › agent workflow at 1440 (3.1s)
   ✓  3 tests/browser/desk.spec.ts:9:3 › agent workflow at 820 (2.3s)
-  ✓  4 tests/browser/desk.spec.ts:9:3 › agent workflow at 375 (2.6s)
-  ✓  5 tests/browser/desk.spec.ts:74:1 › reject invalid credentials, invalid data and stale writes (95ms)
-  5 passed (10.1s)
+  ✓  4 tests/browser/desk.spec.ts:9:3 › agent workflow at 375 (3.3s)
+  ✓  5 tests/browser/desk.spec.ts:74:1 › reject invalid credentials, invalid data and stale writes (54ms)
+  ✓  6 tests/browser/desk.spec.ts:105:1 › viewer sees only aggregate analytics (584ms)
+  ✓  7 tests/browser/desk.spec.ts:120:1 › filtered export, analytics and missing provider (664ms)
+
+  7 passed (15.1s)

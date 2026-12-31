@@ -21,3 +21,9 @@ Draft with AI calls POST /api/draft after sign-in. It retrieves the saved ticket
 1. Trace the protected page, the API check and the edit form. Explain why the browser cannot choose a provider key.
 2. Run the live checks in CHECKS.md. Test two different fictional issues. Record sanitized evidence of output relevance and one manual correction.
 3. Inspect code changes and commit your own reviewed improvements. Disclose AI assistance accurately. Do not present simulated responses as live evidence.
+
+## Analytics extension
+
+Example development prompt summary: add role-based analytics, validate ticket identifiers, and verify that a viewer cannot request tickets or model output. Review found the original single password gave all signed-in users the same access. The updated signed role and server checks restrict viewers to aggregate analytics. Browser tests assert HTTP 403 for restricted actions.
+
+Generate briefing uses the same configured Responses model as the draft action (default gpt-4.1-mini). The server computes counts from saved rows and asks for two sentences and a triage action without inventing trends. No ticket text is sent for this action. Compare the result with the snapshot after refreshing. Live provider verification remains pending.

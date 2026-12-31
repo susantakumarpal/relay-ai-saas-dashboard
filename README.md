@@ -64,3 +64,18 @@ git push -u origin main
 Open docs/Presentation.html in a browser and use Page Down. See docs/DESIGN.md for UI choices, docs/AI.md for the AI workflow and docs/CHECKS.md for work, evidence and limitations. Review every file before submission.
 
 References: [Next.js on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/), [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/), [OpenAI Responses](https://platform.openai.com/docs/api-reference/responses).
+
+## Updated assessment package
+
+On Windows with Node 24 installed, extract everything into a fresh folder. Double-click Start-Relay.cmd. Keep the terminal open and visit http://127.0.0.1:3000 when ready. Find both generated passwords in .env.local. After code changes rebuild with npm run build. For GitHub, follow the bundle commands above from the ZIP extraction. The cloned repository already contains the history, so it does not need another bundle.
+
+### Access and analytics
+
+- DESK_PASSWORD signs in an agent who can manage tickets, export filtered results and request AI drafts or briefings. VIEWER_PASSWORD is an optional separate random value of at least 20 characters. Set it in Netlify Functions to enable read-only analytics. A viewer cannot call ticket or AI endpoints. Neither password belongs in Git.
+- The /analytics server page reads the full queue. lib/metrics.ts computes six snapshot metrics. POST /api/draft with {"summary":true} sends only aggregate counts. Request bodies must be JSON. API errors include 400 for invalid input, 401 for anonymous access, 403 for a restricted role, 409 for stale data and 502/503 for unavailable services.
+- Guide (PDF) downloads public/Relay-Guide.pdf. It contains only fictional examples. Export CSV and Print / PDF use all filtered tickets with ID, subject, status and priority. Check subjects for sensitive content. Use Save as PDF in the print dialog.
+- docs/Walkthrough.mp4 is a captioned sequence of local browser captures showing the missing-key fallback. Open docs/Presentation.html beside its images. docs/CHECKS.md lists outstanding hosted checks.
+
+### Submission
+
+Review code and AI suggestions, test the hosted flows, add your actual repository and live URLs to the submission and check evaluator access before the deadline. Share credentials separately. Do not submit broken links or private keys.
