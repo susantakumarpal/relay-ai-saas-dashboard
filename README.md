@@ -4,17 +4,15 @@ Relay gives a small support team one password-protected queue for triage and rep
 
 ## Windows and local development
 
-For the Windows launcher and Gemini key setup, see [START-HERE.txt](START-HERE.txt). Use a fresh extraction so a cached build cannot load an earlier version.
-
 Use Node.js 24 and npm. Extract the ZIP first. Open the relay folder containing package.json in VS Code and run in PowerShell.
 
 ```powershell
 npm ci
-node setup.mjs
+node setup.mjs  # First run only
 npm run dev
 ```
 
-Open http://localhost:3000 and enter the generated desk password. Setup writes .env.local once and refuses to overwrite it. Add a Google AI Studio Gemini API key to GEMINI_API_KEY in that file and restart the server for AI. Adjust GEMINI_MODEL if your account uses another Gemini-compatible text model. Never paste secrets in chat or commit them. Use fictional tickets only.
+Open http://localhost:3000 and enter the generated desk password. Setup writes .env.local once and refuses to overwrite it. Add a [Google AI Studio](https://aistudio.google.com/apikey) Free Tier project key to GEMINI_API_KEY in that file and restart the server for AI. Adjust GEMINI_MODEL if your account uses another Gemini-compatible text model. Never paste secrets in chat or commit them. Use fictional tickets only.
 
 For a production check, stop development with Ctrl+C and run the following.
 
@@ -38,12 +36,10 @@ Tests use an isolated local test file, generated credentials and no live AI key.
 
 ## GitHub and Netlify
 
-The ZIP includes a Git bundle. To preserve its commits, open a terminal beside the extracted relay folder. Run the following commands after creating an empty GitHub repository. Replace OWNER and REPO. Use relay-publish as the connected project root. The cloned copy needs its own local setup if you run it locally.
+Open the extracted relay folder in VS Code. The included .git directory contains the project history. Check it with git log --oneline. If you have edited the project, review and commit your changes first. Create an empty repository on GitHub, replace OWNER and REPO below and run these commands from the same folder.
 
 ```powershell
-git clone ./relay/history.bundle relay-publish
-cd relay-publish
-git remote set-url origin https://github.com/OWNER/REPO.git
+git remote add origin https://github.com/OWNER/REPO.git
 git push -u origin main
 ```
 
@@ -69,11 +65,7 @@ Open docs/Presentation.html in a browser and use Page Down. See docs/DESIGN.md f
 
 References: [Next.js on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/), [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/), [Gemini generateContent](https://ai.google.dev/api/generate-content).
 
-## Updated assessment package
-
-On Windows with Node 24 installed, extract everything into a fresh folder. Double-click Start-Relay.cmd. Keep the terminal open and visit http://127.0.0.1:3000 when ready. Find both generated passwords in .env.local. After code changes rebuild with npm run build. For GitHub, follow the bundle commands above from the ZIP extraction. The cloned repository already contains the history, so it does not need another bundle.
-
-### Access and analytics
+## Access and analytics
 
 - DESK_PASSWORD signs in an agent who can manage tickets, export filtered results and request AI drafts or briefings. VIEWER_PASSWORD is an optional separate random value of at least 20 characters. Set it in Netlify Functions to enable read-only analytics. A viewer cannot call ticket or AI endpoints. Neither password belongs in Git.
 - The /analytics server page reads the full queue. lib/metrics.ts computes six snapshot metrics. POST /api/draft with {"summary":true} sends only aggregate counts. Request bodies must be JSON. API errors include 400 for invalid input, 401 for anonymous access, 403 for a restricted role, 409 for stale data and 502/503 for unavailable services.
