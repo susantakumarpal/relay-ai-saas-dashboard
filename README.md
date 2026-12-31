@@ -75,3 +75,7 @@ References: [Next.js on Netlify](https://docs.netlify.com/build/frameworks/frame
 ### Submission
 
 Review code and AI suggestions, test the hosted flows, add your actual repository and live URLs to the submission and check evaluator access before the deadline. Share credentials separately. Do not submit broken links or private keys.
+
+## Ask AI
+
+Open **Ask AI** at the bottom right of Overview, Tickets or Analytics as an agent. Check the saved queue totals without a key. For questions, configure GEMINI_API_KEY in .env.local and restart the dev server. The default gemini-3.1-flash-lite uses the quota of the key's project. Choose a Free Tier project and keep billing disabled for free use. See [AI details](docs/AI.md) and [assistant screenshot](docs/assistant.png). Never enter sensitive data in chat.

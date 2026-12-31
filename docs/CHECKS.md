@@ -19,6 +19,7 @@ Clean installation with npm ci, Node 24.24.0, Next 16.5.3 and production webpack
 | Playwright input and concurrency | 1 passed | Invalid password, bad status, valid update and stale revision |
 | Vitest additions | 4 passed | CSV quoting, spreadsheet protection, metrics and ID validation |
 | Playwright additions | 2 passed | Viewer restrictions, filtered CSV, print layout and AI failure |
+| Ask AI | 1 unit and 3 browser/API tests passed | Snapshot privacy, access, validation, missing key, simulated chat and clear |
 | Live provider, Netlify Blobs, hosted CI and public URL | Pending | Requires owner configuration |
 
 Each browser workflow covers redirection, sign-in, initial layout width, pagination, filter controls, empty search, missing key, draft save and reload, creation, navigation and logout. The suite also checks for uncaught page errors and console messages containing Content Security Policy. See the local test log below. Rerun the commands in README after changes.
@@ -40,6 +41,9 @@ Each browser workflow covers redirection, sign-in, initial layout width, paginat
 - [ ] Inspect console and network errors at phone and desktop widths. Verify the key is absent from client requests.
 - [ ] Review all code, GitHub Actions results, repository access and Netlify URL. Present the demo and explain remaining gaps before submitting.
 
+
+- [ ] Ask Gemini for the pending count and priority IDs. Compare both with saved tickets. Test Clear and sign out.
+
 ## Local test log
 
 ```text
@@ -52,10 +56,10 @@ npm warn Unknown env config "http-proxy". This will stop working in the next maj
  RUN  v4.1.12 relay
 
 
- Test Files  3 passed (3)
-      Tests  13 passed (13)
-   Start at  16:46:57
-   Duration  1.94s (transform 300ms, setup 0ms, import 608ms, tests 110ms, environment 1.32s)
+ Test Files  4 passed (4)
+      Tests  14 passed (14)
+   Start at  17:19:15
+   Duration  2.27s (transform 845ms, setup 0ms, import 1.26s, tests 104ms, environment 1.44s)
 
 npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
@@ -63,18 +67,18 @@ npm warn Unknown env config "http-proxy". This will stop working in the next maj
 > next build --webpack
 
 ▲ Next.js 16.5.3 (webpack)
-✓ Running next.config took 20ms
+✓ Running next.config took 26ms
 
   Creating an optimized production build ...
-✓ Compiled successfully in 4.4s
+✓ Compiled successfully in 10.7s
   Running TypeScript ...
-  Finished TypeScript in 4.3s ...
+  Finished TypeScript in 4.7s ...
   Collecting page data using 8 workers ...
-  Generating static pages using 8 workers (0/4) ...
-  Generating static pages using 8 workers (1/4) 
-  Generating static pages using 8 workers (2/4) 
-  Generating static pages using 8 workers (3/4) 
-✓ Generating static pages using 8 workers (4/4) in 141ms
+  Generating static pages using 8 workers (0/5) ...
+  Generating static pages using 8 workers (1/5) 
+  Generating static pages using 8 workers (2/5) 
+  Generating static pages using 8 workers (3/5) 
+✓ Generating static pages using 8 workers (5/5) in 193ms
   Finalizing page optimization ...
   Collecting build traces ...
 
@@ -82,6 +86,7 @@ Route (app)
 ┌ ƒ /
 ├ ƒ /_not-found
 ├ ƒ /analytics
+├ ƒ /api/assistant
 ├ ƒ /api/draft
 ├ ƒ /api/session
 ├ ƒ /api/tickets
@@ -98,25 +103,27 @@ npm warn Unknown env config "http-proxy". This will stop working in the next maj
 > e2e
 > playwright test
 
-[WebServer] (node:279) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:43) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 [WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
-[WebServer] (node:292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:56) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
-Running 7 tests using 1 worker
+Running 10 tests using 1 worker
 
-(node:304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:68) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/browser/desk.spec.ts:3:1 › protect every endpoint (77ms)
-  ✓  2 tests/browser/desk.spec.ts:9:3 › agent workflow at 1440 (3.9s)
-  ✓  3 tests/browser/desk.spec.ts:9:3 › agent workflow at 820 (2.6s)
-  ✓  4 tests/browser/desk.spec.ts:9:3 › agent workflow at 375 (2.1s)
-  ✓  5 tests/browser/desk.spec.ts:74:1 › reject invalid credentials, invalid data and stale writes (51ms)
-  ✓  6 tests/browser/desk.spec.ts:105:1 › viewer sees only aggregate analytics (654ms)
-  ✓  7 tests/browser/desk.spec.ts:120:1 › filtered export, analytics and missing provider (871ms)
+  ✓   1 tests/browser/assistant.spec.ts:3:1 › check access and validation before Gemini calls (226ms)
+  ✓   2 tests/browser/assistant.spec.ts:17:1 › agent can open the assistant across the desk and use the snapshot without a key (2.0s)
+  ✓   3 tests/browser/assistant.spec.ts:44:1 › simulated responses keep question context until clear (658ms)
+  ✓   4 tests/browser/desk.spec.ts:3:1 › protect every endpoint (42ms)
+  ✓   5 tests/browser/desk.spec.ts:9:3 › agent workflow at 1440 (2.3s)
+  ✓   6 tests/browser/desk.spec.ts:9:3 › agent workflow at 820 (2.0s)
+  ✓   7 tests/browser/desk.spec.ts:9:3 › agent workflow at 375 (1.9s)
+  ✓   8 tests/browser/desk.spec.ts:74:1 › reject invalid credentials, invalid data and stale writes (63ms)
+  ✓   9 tests/browser/desk.spec.ts:105:1 › viewer sees only aggregate analytics (458ms)
+  ✓  10 tests/browser/desk.spec.ts:120:1 › filtered export, analytics and missing provider (892ms)
 
-  7 passed (12.0s)
-PASS: saved ticket draft, aggregate briefing, quota status 429 (mock Google endpoint)
-
+  10 passed (13.1s)
+PASS: simulated Gemini endpoint, server-side snapshot, field exclusion, Hindi question and quota handling
 ```

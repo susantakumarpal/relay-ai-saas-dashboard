@@ -33,3 +33,11 @@ Generate briefing uses the same configured Gemini model as the draft action (def
 Use https://aistudio.google.com/apikey with an eligible Free Tier project. Confirm the tier before creating the key. A paid project can incur charges. Requests go to the Google Gemini generateContent endpoint with a server-only x-goog-api-key header. There is no alternate provider or automatic retry. Use fictional tickets only. Never include credentials or personal information. On a quota error, check the project's limits and wait before retrying.
 
 For a live check, sign in as an agent, select an existing ticket, generate and edit a draft, save and reload it. Open Analytics and select Generate briefing. Compare the response with the current counts. Check Gemini usage in AI Studio, and verify that a viewer cannot access either action.
+
+## Ask AI across the dashboard
+
+Agent accounts can open Ask AI on Overview, Tickets and Analytics. Opening it displays a calculated snapshot without invoking Gemini. Sending a question calls POST /api/assistant. The server validates the signed agent role, loads the full saved queue regardless of filters, and sends only totals, ticket IDs, status, priority, draft presence, the current question and up to two previous successful questions. No names, subjects, messages or draft text are pulled into this prompt. Never type sensitive data in questions. The assistant cannot edit tickets. Counts describe current state, not trends. Responses are dynamic and non-streaming.
+
+Example: ask "How many tickets are pending?" then "Which of these have high priority?" Check the IDs against Tickets. Clear resets the in-page conversation. The UI keeps at most ten turns in memory and resets on navigation. The same Gemini key and project quota apply to all three AI features. Use a Free Tier project with billing off if you want to avoid paid use. There is no automatic fallback provider or retry.
+
+Development prompt summary: add a floating assistant to all agent screens and preserve the existing viewer boundary. Review led to a server-generated snapshot and a test that excludes private fields instead of trusting ticket counts supplied by a browser.

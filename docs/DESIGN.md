@@ -23,4 +23,6 @@ The inline SVG illustration scales without an image request. The status bar has 
 
 ## Analytics and reports
 
-[Analytics](analytics.png) uses six labelled progress bars and visible numeric values. Each count uses the whole queue as its denominator. The briefing is agent-only. The overview links to a public [illustrated guide](../public/Relay-Guide.pdf). CSV and print use the complete filtered list. The screenshots and specifications provide equivalent design documentation. [Relay.fig](Relay.fig) contains six frames with editable text over image backgrounds. The file was checked with OpenPencil. Import into Figma Design and check font alignment before sharing.
+[Analytics](analytics.png) uses six labelled progress bars and visible numeric values. Each count uses the whole queue as its denominator. The briefing is agent-only. The overview links to a public [illustrated guide](../public/Relay-Guide.pdf). CSV and print use the complete filtered list. The screenshots and specifications provide equivalent design documentation. [Relay.fig](Relay.fig) contains seven frames with editable text over image backgrounds. The file was checked with OpenPencil. Import into Figma Design and check font alignment before sharing.
+
+[Ask AI](assistant.png) uses a persistent agent button, a keyboard-accessible dialog, a saved queue summary and suggested questions. Escape dismisses the panel. Clear removes the conversation.
