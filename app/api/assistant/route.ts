@@ -1,3 +1,5 @@
+import { reserve } from "../../../lib/budget";
+import { session } from "../../../lib/auth";
 import { role, error, input } from "../../../lib/auth";
 import { read } from "../../../lib/store";
 import { snapshot, instructions } from "../../../lib/assistant";
@@ -27,6 +29,9 @@ export async function POST(req: Request) {
       503,
     );
   try {
+    const active = await session();
+    if (!active || !(await reserve(active.scope)))
+      return error("Demo AI limit reached. Try again later.", 429);
     const answer = await gemini(
       instructions,
       JSON.stringify({ queue, previous, question: q.trim() }),

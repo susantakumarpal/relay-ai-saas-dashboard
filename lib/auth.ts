@@ -14,8 +14,16 @@ export function viewerEnabled() {
   const v = process.env.VIEWER_PASSWORD;
   return !!v && v.length >= 20 && v !== process.env.DESK_PASSWORD;
 }
-export function token(end: number, user: Role) {
-  const prefix = end + "." + user;
+export function demoEnabled() {
+  return (
+    process.env.PUBLIC_DEMO === "1" ||
+    (process.env.NODE_ENV === "development" &&
+      process.env.DESK_STORAGE === "local" &&
+      process.env.LOCAL_DEMO === "1")
+  );
+}
+export function token(end: number, user: Role, scope = "private") {
+  const prefix = end + "." + user + "." + scope;
   const key =
     user === "agent" ? process.env.DESK_PASSWORD : process.env.VIEWER_PASSWORD;
   return (
@@ -26,19 +34,27 @@ export function token(end: number, user: Role) {
       .digest("hex")
   );
 }
-export async function role(): Promise<Role | null> {
+export async function session() {
   const value = (await cookies()).get("relay")?.value || "";
-  const [expires, user] = value.split(".");
+  const [expires, user, scope] = value.split(".");
   const end = Number(expires);
   if (
     !configured() ||
     !Number.isSafeInteger(end) ||
     end <= Date.now() ||
     (user !== "agent" && user !== "viewer") ||
-    (user === "viewer" && !viewerEnabled())
+    !scope ||
+    (scope === "private"
+      ? user === "viewer" && !viewerEnabled()
+      : !demoEnabled() || !/^[0-9a-f]{32}$/.test(scope))
   )
     return null;
-  return equal(value, token(end, user)) ? user : null;
+  return equal(value, token(end, user, scope))
+    ? { user: user as Role, scope, end }
+    : null;
+}
+export async function role() {
+  return (await session())?.user ?? null;
 }
 export async function authorized() {
   return (await role()) === "agent";

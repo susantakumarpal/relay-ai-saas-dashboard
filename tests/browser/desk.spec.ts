@@ -147,7 +147,7 @@ test("overview connects time ranges, filters, briefing and saved edits", async (
   rmSync(".data/test.json", { force: true });
   expect(
     (
-      await page.request.post("/api/session", { data: { demo: "agent" } })
+      await page.request.post("/api/session", { data: { demo: "admin" } })
     ).status(),
   ).toBe(401);
   await page.request.post("/api/session", {

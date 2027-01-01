@@ -25,6 +25,7 @@ export default defineConfig({
       SESSION_SECRET: randomBytes(32).toString("hex"),
       DESK_STORAGE: "local",
       DESK_TEST: "1",
+      PUBLIC_DEMO: "1",
       GEMINI_API_KEY: "",
     },
   },

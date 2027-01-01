@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import {
   configured,
+  demoEnabled,
   equal,
   error,
   input,
@@ -18,14 +19,13 @@ export async function POST(req: Request) {
   if (!configured())
     return error("Configure the desk password and session secret first.", 503);
   const password = typeof body.password === "string" ? body.password : "";
-  const demo =
-    process.env.NODE_ENV === "development" &&
-    process.env.DESK_STORAGE === "local" &&
-    process.env.LOCAL_DEMO === "1";
+  const demo = body.demo !== undefined;
+  if (demo && (!demoEnabled() || !["agent", "viewer"].includes(body.demo)))
+    return error("Demo unavailable", 401);
   const user =
     demo && body.demo === "agent"
       ? "agent"
-      : demo && body.demo === "viewer" && viewerEnabled()
+      : demo && body.demo === "viewer"
         ? "viewer"
         : equal(password, process.env.DESK_PASSWORD!)
           ? "agent"
@@ -33,14 +33,22 @@ export async function POST(req: Request) {
             ? "viewer"
             : null;
   if (!user) return error("Incorrect desk password.", 401);
-  jar.set("relay", token(Date.now() + 8 * 3600000, user), {
-    httpOnly: true,
-    sameSite: "strict",
-    secure:
-      new URL(req.url).protocol === "https:" ||
-      process.env.DESK_STORAGE === "blobs",
-    path: "/",
-    maxAge: 28800,
-  });
+  jar.set(
+    "relay",
+    token(
+      Date.now() + 8 * 3600000,
+      user,
+      demo ? crypto.randomUUID().replaceAll("-", "") : "private",
+    ),
+    {
+      httpOnly: true,
+      sameSite: "strict",
+      secure:
+        new URL(req.url).protocol === "https:" ||
+        process.env.DESK_STORAGE === "blobs",
+      path: "/",
+      maxAge: 28800,
+    },
+  );
   return Response.json({ ok: true, role: user });
 }

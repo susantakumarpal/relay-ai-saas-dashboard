@@ -1,3 +1,5 @@
+import { reserve } from "../../../lib/budget";
+import { session } from "../../../lib/auth";
 import { role, error, input } from "../../../lib/auth";
 import { metrics } from "../../../lib/metrics";
 import { read } from "../../../lib/store";
@@ -18,6 +20,9 @@ export async function POST(req: Request) {
       503,
     );
   try {
+    const active = await session();
+    if (!active || !(await reserve(active.scope)))
+      return error("Demo AI limit reached. Try again later.", 429);
     const { rows } = await read();
     if (body.summary === true)
       return Response.json({

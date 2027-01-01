@@ -1,44 +1,45 @@
-import { getStore } from "@netlify/blobs";
-import {
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-  renameSync,
-  existsSync,
-} from "node:fs";
+import { session } from "./auth";
 import { seed, Ticket } from "./desk";
-const file =
-  process.env.DESK_TEST === "1" ? ".data/test.json" : ".data/queue.json";
-type Snapshot = { rows: Ticket[]; revision: string };
-function local(): Snapshot {
-  return existsSync(file)
-    ? JSON.parse(readFileSync(file, "utf8"))
-    : { rows: seed, revision: "initial" };
+import { load, put } from "./storage";
+type Demo = { owner: string; expires: number; rows: Ticket[] };
+async function workspace() {
+  const user = await session();
+  if (!user) throw new Error("Expired session");
+  if (user.scope === "private") return { ...user, key: "queue" };
+  // Reclaim expired slots on demand. Never expose a different session's rows.
+  const start = parseInt(user.scope.slice(0, 6), 16);
+  let free;
+  for (let i = 0; i < 6; i++) {
+    const key = "sample-" + ((start + i) % 2048);
+    const record = await load<Demo>(key);
+    if (record?.data.owner === user.scope) return { ...user, key, record };
+    if (!record) return free ?? { ...user, key, record };
+    if (record.data.expires <= Date.now()) free ??= { ...user, key, record };
+  }
+  if (free) return free;
+  throw new Error("Demo capacity reached");
 }
-const store = () => getStore({ name: "relay-desk", consistency: "strong" });
-export async function read(): Promise<Snapshot> {
-  if (process.env.DESK_STORAGE === "local") return local();
-  const record = await store().getWithMetadata("queue", { type: "json" });
-  return record
-    ? { rows: record.data, revision: record.etag! }
-    : { rows: seed, revision: "initial" };
+export async function read() {
+  const w = await workspace();
+  if ("record" in w) {
+    const r = w.record;
+    return r && r.data.owner === w.scope
+      ? { rows: r.data.rows, revision: r.revision }
+      : { rows: seed, revision: "initial" };
+  }
+  const r = await load<Ticket[]>("queue");
+  return { rows: r?.data ?? seed, revision: r?.revision ?? "initial" };
 }
 export async function save(rows: Ticket[], revision: string) {
-  if (process.env.DESK_STORAGE === "local") {
-    if (local().revision !== revision) return false;
-    mkdirSync(".data", { recursive: true });
-    writeFileSync(
-      file + ".tmp",
-      JSON.stringify({ rows, revision: crypto.randomUUID() }),
-    );
-    renameSync(file + ".tmp", file);
-    return true;
-  }
-  return (
-    await store().setJSON(
-      "queue",
-      rows,
-      revision === "initial" ? { onlyIfNew: true } : { onlyIfMatch: revision },
-    )
-  ).modified;
+  const w = await workspace();
+  if (w.user !== "agent") return false;
+  if (!("record" in w)) return put("queue", rows, revision);
+  const r = w.record;
+  if ((r?.data.owner === w.scope ? r.revision : "initial") !== revision)
+    return false;
+  return put(
+    w.key,
+    { owner: w.scope, expires: w.end, rows },
+    r?.revision ?? "initial",
+  );
 }
