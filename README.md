@@ -4,6 +4,16 @@ Relay gives a small support team one password-protected queue for triage and rep
 Agents can also delete existing tickets from the edit dialog after confirmation.
 The AI proposes text. A person decides what to keep.
 
+## Analytics Dashboard
+
+The Analytics dashboard provides six key performance metrics and two dynamic visualizations based on saved ticket data.
+
+- **Ticket Status Donut Chart:** Displays the distribution of Open, Pending and Resolved tickets.
+- **Priority Breakdown Bar Chart:** Compares ticket counts across priority levels.
+- **AI Queue Briefing:** Provides an AI-generated summary to support ticket prioritization.
+
+Both charts use native SVG without additional charting libraries. Refresh the dashboard to view the latest ticket data.
+
 [Overview](docs/overview-1440.png) · [Guide](public/Relay-Guide.pdf) · [Walkthrough](docs/Walkthrough.mp4)
 
 Extract into a separate folder. This release uses the saved project history. No computer-specific edits, credentials or ticket data have been imported.

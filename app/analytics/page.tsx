@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { metrics } from "../../lib/metrics";
 import Link from "next/link";
 import Controls from "./Controls";
+import AnalyticsCharts from "./AnalyticsCharts";
 export default async function Analytics() {
   const user = await role();
   if (!user) redirect("/login");
@@ -44,6 +45,7 @@ export default async function Analytics() {
           </div>
         ))}
       </section>
+      <AnalyticsCharts rows={rows} />
       {user === "agent" && <Assistant />}
       <Controls
         agent={user === "agent"}
@@ -52,3 +54,4 @@ export default async function Analytics() {
     </main>
   );
 }
+
