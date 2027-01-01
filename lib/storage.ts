@@ -23,9 +23,32 @@ function local<T>(key: string): { data: T; revision: string } | null {
   return { data: value.rows, revision: value.revision };
 }
 export async function load<T>(key: string) {
-  if (process.env.DESK_STORAGE === "local") return local<T>(key);
-  const value = await store().getWithMetadata(key, { type: "json" });
-  return value ? { data: value.data as T, revision: value.etag! } : null;
+  if (process.env.DESK_STORAGE === "local") {
+    return local<T>(key);
+  }
+
+  const start = Date.now();
+  console.info("Relay: Blob read started");
+
+  try {
+    const value = await store().getWithMetadata(key, {
+      type: "json",
+    });
+
+    console.info("Relay: Blob read completed", {
+      durationMs: Date.now() - start,
+    });
+
+    return value
+      ? { data: value.data as T, revision: value.etag! }
+      : null;
+  } catch (error) {
+    console.error("Relay: Blob read failed", {
+      durationMs: Date.now() - start,
+      errorType: error instanceof Error ? error.name : "Unknown",
+    });
+    throw error;
+  }
 }
 export async function put(key: string, rows: unknown, revision: string) {
   if (process.env.DESK_STORAGE === "local") {
