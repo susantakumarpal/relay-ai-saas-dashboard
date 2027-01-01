@@ -2,6 +2,10 @@
 
 Relay gives a small support team one password-protected queue for triage and reply review. It starts with 12 fictional tickets. You can add tickets, prioritize, search, sort, paginate, save drafts and mark issues resolved. The AI proposes text. A person decides what to keep.
 
+[Overview](docs/overview-1440.png) · [Guide](public/Relay-Guide.pdf) · [Walkthrough](docs/Walkthrough.mp4)
+
+Extract into a separate folder. This release uses the saved project history. No computer-specific edits, credentials or ticket data have been imported.
+
 ## Windows and local development
 
 Use Node.js 24 and npm. Extract the ZIP first. Open the relay folder containing package.json in VS Code and run in PowerShell.
@@ -12,7 +16,7 @@ node setup.mjs  # First run only
 npm run dev
 ```
 
-Open http://localhost:3000 and enter the generated desk password. Setup writes .env.local once and refuses to overwrite it. Add a [Google AI Studio](https://aistudio.google.com/apikey) Free Tier project key to GEMINI_API_KEY in that file and restart the server for AI. Adjust GEMINI_MODEL if your account uses another Gemini-compatible text model. Never paste secrets in chat or commit them. Use fictional tickets only.
+Open the address printed by Next.js, normally http://127.0.0.1:3000. Choose Open demo as agent, Explore as viewer or enter the generated desk password. Development shortcuts require LOCAL_DEMO=1 and local storage. Keep the server bound to loopback and set LOCAL_DEMO=0 when using a real key or private data. Production always requires a password. The workspace uses shared role passwords, with no self-registration. Setup writes .env.local once and refuses to overwrite it. Add a [Google AI Studio](https://aistudio.google.com/apikey) Free Tier project key to GEMINI_API_KEY in that file and restart the server for AI. Adjust GEMINI_MODEL if your account uses another Gemini-compatible text model. Never paste secrets in chat or commit them. Use fictional tickets only.
 
 For a production check, stop development with Ctrl+C and run the following.
 
@@ -59,7 +63,7 @@ git push -u origin main
 
 ## Evaluation materials
 
-The [Figma design file](docs/Relay.fig) includes desktop, tablet, mobile, login, editor and analytics frames. Text layers are editable over image backgrounds. Direct Figma import has not been verified.
+The [Figma design file](docs/Relay.fig) includes eight frames. Selected headings and KPI values are editable. Editor and assistant are flattened. Direct Figma import has not been verified.
 
 Open docs/Presentation.html in a browser and use Page Down. See docs/DESIGN.md for UI choices, docs/AI.md for the AI workflow and docs/CHECKS.md for work, evidence and limitations. Review every file before submission.
 
@@ -70,7 +74,7 @@ References: [Next.js on Netlify](https://docs.netlify.com/build/frameworks/frame
 - DESK_PASSWORD signs in an agent who can manage tickets, export filtered results and request AI drafts or briefings. VIEWER_PASSWORD is an optional separate random value of at least 20 characters. Set it in Netlify Functions to enable read-only analytics. A viewer cannot call ticket or AI endpoints. Neither password belongs in Git.
 - The /analytics server page reads the full queue. lib/metrics.ts computes six snapshot metrics. POST /api/draft with {"summary":true} sends only aggregate counts. Request bodies must be JSON. API errors include 400 for invalid input, 401 for anonymous access, 403 for a restricted role, 409 for stale data and 502/503 for unavailable services.
 - Guide (PDF) downloads public/Relay-Guide.pdf. It contains only fictional examples. Export CSV and Print / PDF use all filtered tickets with ID, subject, status and priority. Check subjects for sensitive content. Use Save as PDF in the print dialog.
-- docs/Walkthrough.mp4 is a captioned sequence of local browser captures showing the missing-key fallback. Open docs/Presentation.html beside its images. docs/CHECKS.md lists outstanding hosted checks.
+- docs/Walkthrough.mp4 is a captioned sequence of local browser captures covering triage, charts, roles, AI and setup. Open docs/Presentation.html beside its images. docs/CHECKS.md lists outstanding hosted checks.
 
 ### Submission
 
@@ -78,4 +82,4 @@ Review code and AI suggestions, test the hosted flows, add your actual repositor
 
 ## Ask AI
 
-Open **Ask AI** at the bottom right of Overview, Tickets or Analytics as an agent. Check the saved queue totals without a key. For questions, configure GEMINI_API_KEY in .env.local and restart the dev server. The default gemini-3.1-flash-lite uses the quota of the key's project. Choose a Free Tier project and keep billing disabled for free use. See [AI details](docs/AI.md) and [assistant screenshot](docs/assistant.png). Never enter sensitive data in chat.
+Open **Ask AI** in the header of Overview or Tickets, or at the bottom right of Analytics as an agent. Check the saved queue totals without a key. For questions, configure GEMINI_API_KEY in .env.local and restart the dev server. The default gemini-3.1-flash-lite uses the quota of the key's project. Choose a Free Tier project and keep billing disabled for free use. See [AI details](docs/AI.md) and [assistant screenshot](docs/assistant.png). Never enter sensitive data in chat.

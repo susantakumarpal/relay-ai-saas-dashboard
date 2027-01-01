@@ -41,3 +41,7 @@ Agent accounts can open Ask AI on Overview, Tickets and Analytics. Opening it di
 Example: ask "How many tickets are pending?" then "Which of these have high priority?" Check the IDs against Tickets. Clear resets the in-page conversation. The UI keeps at most ten turns in memory and resets on navigation. The same Gemini key and project quota apply to all three AI features. Use a Free Tier project with billing off if you want to avoid paid use. There is no automatic fallback provider or retry.
 
 Development prompt summary: add a floating assistant to all agent screens and preserve the existing viewer boundary. Review led to a server-generated snapshot and a test that excludes private fields instead of trusting ticket counts supplied by a browser.
+
+## Overview release
+
+The Overview and Analytics briefing buttons share the same summary endpoint. Counts apply to the full saved queue regardless of table filters. Time-range changes affect the local chart only. Example review task — preserve the active priority filter when an agent resolves a ticket. A browser regression test now checks that the active count drops and the resolved count increases.

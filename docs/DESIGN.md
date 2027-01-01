@@ -1,28 +1,30 @@
-# Relay design system
+# Relay interface
 
-The agent's first decision is which unresolved ticket to open. The overview puts that count first. The status breakdown doubles as a filter. Ticket IDs stay visible alongside subjects, and saved drafts carry a text label.
+Support agents need to move from workload to action without losing a ticket. A viewer needs a safe summary of the same desk. An indigo header action, white panels and a pale canvas connect the sign-in, queue, editor and reporting views.
 
-| Element | Specification |
-| --- | --- |
-| Workspace | Deep green #103A30 navigation, #F4F6F3 canvas and white surfaces |
-| Emphasis | #CEF294 for active navigation and priority panel, #12664F primary actions |
-| Text | Arial with sans-serif fallback, 14px body, 20px sections, 27–38px page title |
-| Layout | 4px base, 20–28px section gaps and panels, 9–10px control radii |
-| Interaction | Native buttons and selectors, visible blue focus, named fields, text and color status, Escape to close an idle dialog |
-| Responsive | Side navigation becomes a top row at 1050px. At 760px cards stack and priority moves to the ticket dialog. |
+## Overview
 
-## Screen references
+1. Choose an Open, Pending, High priority or Resolved card to filter the queue. High priority counts only active tickets. The bell opens the same urgent filter.
+2. Generate a briefing from saved counts. Ask AI handles ticket-level questions using the same server integration.
+3. Compare cumulative created and resolved counts across eight intervals. Choose a rolling 7, 30, 90 or 365 days and switch between lines and paired bars. Hover for values. The donut always shows current status across the whole queue.
+4. Search, filter, sort or page through tickets. Open a subject to edit. A new ticket resets the list to newest. Saving an existing ticket preserves the filter.
+5. Review activity by last update. Each entry returns to the original ticket.
 
-- [Login](login.png) accepts the private workspace password.
-- [Overview](overview-1440.png) shows active priorities and the queue.
-- [Tablet](overview-820.png) and [phone](overview-375.png) show the responsive changes.
-- [Editor](editor.png) shows the review step before saving.
-- All tickets uses the same table with ten rows per page. Overview shows five.
+## System
 
-The inline SVG illustration scales without an image request. The status bar has corresponding text counts. Loading, empty results, API errors and save confirmation remain visible in context. A full assistive technology audit remains pending.
+| Element | Specification | Use |
+| --- | --- | --- |
+| Primary | #5245E9 | Ask AI, create, submit |
+| Ink | #121933 | Titles and counts |
+| Secondary | #65738C | Supporting text |
+| Surface | #FFFFFF on #F6F8FC | Panels, table, shell |
+| Status | Indigo, orange, teal | Open, pending, resolved with text labels |
+| Type | Arial, 32 / 18 / 14 px | Desktop title, panel heading, body |
+| Rhythm | 18 px gaps, 22 px insets, 17 px radius | Desktop cards |
+| Focus | Visible outline, labeled controls, native dialogs | Keyboard operation |
 
-## Analytics and reports
+The small layout uses two cards per row, stacked charts and a compact queue. The editor exposes priority on narrow screens. The moon button persists the theme on the current browser.
 
-[Analytics](analytics.png) uses six labelled progress bars and visible numeric values. Each count uses the whole queue as its denominator. The briefing is agent-only. The overview links to a public [illustrated guide](../public/Relay-Guide.pdf). CSV and print use the complete filtered list. The screenshots and specifications provide equivalent design documentation. [Relay.fig](Relay.fig) contains seven frames with editable text over image backgrounds. The file was checked with OpenPencil. Import into Figma Design and check font alignment before sharing.
+## Design handoff
 
-[Ask AI](assistant.png) uses a persistent agent button, a keyboard-accessible dialog, a saved queue summary and suggested questions. Escape dismisses the panel. Clear removes the conversation.
+Relay.fig has eight frames built from the rendered UI. Main headings and KPI numbers are text layers over captured backgrounds. Editor and assistant are flattened images. The file is a visual reference with limited editability. Use the adjacent PNG files and Presentation.html as an independent reference if importing the file fails.
