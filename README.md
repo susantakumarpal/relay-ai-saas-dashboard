@@ -2,6 +2,16 @@
 
 Relay gives a small support team one password-protected queue for triage and reply review. It starts with 12 fictional tickets. You can add tickets, prioritize, search, sort, paginate, save drafts and mark issues resolved. The AI proposes text. A person decides what to keep.
 
+## Analytics Dashboard
+
+The Analytics dashboard provides six key performance metrics and two dynamic visualizations based on saved ticket data.
+
+- **Ticket Status Donut Chart:** Displays the distribution of Open, Pending and Resolved tickets.
+- **Priority Breakdown Bar Chart:** Compares ticket counts across priority levels.
+- **AI Queue Briefing:** Provides an AI-generated summary to support ticket prioritization.
+
+Both charts use native SVG without additional charting libraries. Refresh the dashboard to view the latest ticket data.
+
 [Overview](docs/overview-1440.png) · [Guide](public/Relay-Guide.pdf) · [Walkthrough](docs/Walkthrough.mp4)
 
 Extract into a separate folder. This release uses the saved project history. No computer-specific edits, credentials or ticket data have been imported.
@@ -60,14 +70,14 @@ git push -u origin main
 1. In Netlify import the repository, select main and leave the base at the repository root. netlify.toml sets Node 24, npm run build and .next. Use the Next.js runtime with functions. A static drag-and-drop upload will omit the API.
 2. Set these environment variables in Netlify for the production runtime including Functions. Keep secrets out of netlify.toml and preview builds. Generate two independent values with a password manager. Avoid reusing your local password.
 
-| Name | Production value |
-| --- | --- |
-| PUBLIC_DEMO | 1 for evaluator access, 0 to disable |
-| DESK_STORAGE | blobs |
-| DESK_PASSWORD | Random private desk password, at least 20 characters |
-| SESSION_SECRET | Independent random secret, at least 32 characters |
-| GEMINI_API_KEY | Private Gemini project key with available quota |
-| GEMINI_MODEL | gemini-3.1-flash-lite or another enabled compatible model |
+| Name           | Production value                                          |
+| -------------- | --------------------------------------------------------- |
+| PUBLIC_DEMO    | 1 for evaluator access, 0 to disable                      |
+| DESK_STORAGE   | blobs                                                     |
+| DESK_PASSWORD  | Random private desk password, at least 20 characters      |
+| SESSION_SECRET | Independent random secret, at least 32 characters         |
+| GEMINI_API_KEY | Private Gemini project key with available quota           |
+| GEMINI_MODEL   | gemini-3.1-flash-lite or another enabled compatible model |
 
 3. Deploy after configuring the variables. Redeploy after changing them. GitHub Actions runs tests on push and pull request. Netlify handles deployment on connected branch pushes. Require passing checks before merging to main in GitHub if you need a release gate.
 4. Follow docs/CHECKS.md on the live domain. Share the public URL and GitHub link with evaluators. Use Open demo as agent for review. Never give reviewers your desk credentials. Keep repository secrets and provider credentials private.
