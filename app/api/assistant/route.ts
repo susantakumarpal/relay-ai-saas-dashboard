@@ -2,7 +2,12 @@ import { reserve } from "../../../lib/budget";
 import { session } from "../../../lib/auth";
 import { role, error, input } from "../../../lib/auth";
 import { read } from "../../../lib/store";
-import { snapshot, instructions } from "../../../lib/assistant";
+import {
+  snapshot,
+  instructions,
+  preference,
+  questionForModel,
+} from "../../../lib/assistant";
 import { gemini } from "../../../lib/ai";
 export async function POST(req: Request) {
   const user = await role();
@@ -33,9 +38,19 @@ export async function POST(req: Request) {
     if (!active || !(await reserve(active.scope)))
       return error("Demo AI limit reached. Try again later.", 429);
     const answer = await gemini(
-      instructions,
-      JSON.stringify({ queue, previous, question: q.trim() }),
+      instructions(q),
+      JSON.stringify({
+        queue,
+        previous,
+        question: questionForModel(q, previous),
+        responseLanguage: preference(q).language || undefined,
+      }),
     );
+    if (preference(q).language === "Hindi" && !/[ऀ-ॿ]/u.test(answer))
+      return error(
+        "हिंदी में उत्तर नहीं मिला। कृपया अपना सवाल हिंदी में जवाब देने के निर्देश के साथ दोबारा भेजें।",
+        502,
+      );
     return Response.json(
       { answer },
       { headers: { "Cache-Control": "private, no-store" } },

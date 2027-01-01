@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Sparkles, ArrowUp, X } from "lucide-react";
 import { request } from "./request";
-import { snapshot } from "../lib/assistant";
+import { snapshot, contextQuestions } from "../lib/assistant";
 import styles from "./Assistant.module.css";
 type Turn = { q: string; reply: string; failed?: boolean };
 const prompts = [
@@ -51,10 +51,7 @@ export default function Assistant() {
     try {
       const data = await request("assistant", {
         question: q,
-        previous: turns
-          .filter((t) => !t.failed)
-          .slice(-2)
-          .map((t) => t.q),
+        previous: contextQuestions(turns),
       });
       update([...next.slice(0, -1), { q, reply: data.answer }]);
     } catch (e) {
