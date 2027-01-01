@@ -45,3 +45,7 @@ Development prompt summary: add a floating assistant to all agent screens and pr
 ## Overview release
 
 The Overview and Analytics briefing buttons share the same summary endpoint. Counts apply to the full saved queue regardless of table filters. Time-range changes affect the local chart only. Example review task — preserve the active priority filter when an agent resolves a ticket. A browser regression test now checks that the active count drops and the resolved count increases.
+
+## Evaluator access
+
+Demo sessions use the same Gemini features on separate sample data. The server reserves budget before each provider call. See README for limits. Chat remains non-streaming. Real provider verification is pending.

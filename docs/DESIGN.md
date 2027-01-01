@@ -28,3 +28,5 @@ The small layout uses two cards per row, stacked charts and a compact queue. The
 ## Design handoff
 
 Relay.fig has eight frames built from the rendered UI. Main headings and KPI numbers are text layers over captured backgrounds. Editor and assistant are flattened images. The file is a visual reference with limited editability. Use the adjacent PNG files and Presentation.html as an independent reference if importing the file fails.
+
+The login frame is a flattened capture of the evaluator-enabled build. Without PUBLIC_DEMO=1 a production build only offers password access.
