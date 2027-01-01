@@ -23,48 +23,75 @@ function local<T>(key: string): { data: T; revision: string } | null {
   return { data: value.rows, revision: value.revision };
 }
 export async function load<T>(key: string) {
-  if (process.env.DESK_STORAGE === "local") {
-    return local<T>(key);
-  }
-
+  if (process.env.DESK_STORAGE === "local") return local<T>(key);
   const start = Date.now();
+  const controller = new AbortController();
+  let attempt = 0;
+  const fetchBlob: typeof fetch = async (url, init) => {
+    controller.signal.throwIfAborted();
+    const n = ++attempt;
+    try {
+      const response = await fetch(url, {
+        ...init,
+        cache: "no-store",
+        signal: init?.signal
+          ? AbortSignal.any([init.signal, controller.signal])
+          : controller.signal,
+      });
+      console.info("Relay: Blob HTTP", {
+        attempt: n,
+        status: response.status,
+        ms: Date.now() - start,
+      });
+      return response;
+    } catch (error) {
+      const code = (error as { cause?: { code?: unknown } })?.cause?.code;
+      const reason =
+        typeof code === "string" &&
+        /^(EAI_AGAIN|ENOTFOUND|ETIMEDOUT|ECONNRESET|ECONNREFUSED|UND_ERR_[A-Z_]+)$/.test(
+          code,
+        )
+          ? code
+          : controller.signal.aborted
+            ? "Timeout"
+            : "Network error";
+      console.warn("Relay: Blob network", { attempt: n, reason });
+      throw error;
+    }
+  };
   let timer: ReturnType<typeof setTimeout> | undefined;
-
-  console.info("Relay: Blob read started");
-
   try {
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
+        controller.abort();
         reject(new Error("Blob read timeout"));
       }, 8000);
     });
-
+    const reader = getStore({
+      name: "relay-desk",
+      consistency: "strong",
+      fetch: fetchBlob,
+    });
     const value = await Promise.race([
-      store().getWithMetadata(key, { type: "json" }),
+      reader.getWithMetadata(key, { type: "json" }),
       timeout,
     ]);
-
-    console.info("Relay: Blob read completed", {
-      durationMs: Date.now() - start,
-    });
-
-    return value
-      ? { data: value.data as T, revision: value.etag! }
-      : null;
-
+    console.info("Relay: Blob read completed", { ms: Date.now() - start });
+    return value ? { data: value.data as T, revision: value.etag! } : null;
   } catch (error) {
     console.error("Relay: Blob read failed", {
-      durationMs: Date.now() - start,
-      reason:
-        error instanceof Error &&
-        error.message === "Blob read timeout"
-          ? "Timeout"
-          : "Storage error",
+      attempt,
+      reason: controller.signal.aborted
+        ? "Timeout"
+        : error instanceof SyntaxError
+          ? "Invalid JSON"
+          : attempt === 0
+            ? "Store setup"
+            : "Storage error",
     });
-
     throw error;
   } finally {
-    if (timer) clearTimeout(timer);
+    clearTimeout(timer);
   }
 }
 export async function put(key: string, rows: unknown, revision: string) {
