@@ -37,7 +37,7 @@ export default async function Analytics() {
             <h2 className="text-3xl my-2">{n}</h2>
             <progress
               aria-label={label}
-              className="w-full accent-emerald-700"
+              className="w-full accent-indigo-600"
               max={typeof n === "string" ? 100 : m.total || 1}
               value={parseInt(String(n))}
             />

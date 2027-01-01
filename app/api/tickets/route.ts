@@ -39,9 +39,16 @@ export async function POST(req: Request) {
     if (id !== 0 && !old) return error("Ticket not found.", 404);
     if (!old && rows.length >= 200)
       return error("Workspace limit reached.", 422);
+    const now = Date.now();
+    const times = {
+      updated: now,
+      resolved: status === "Resolved" ? (old?.resolved ?? now) : undefined,
+    };
     const item = old
-      ? { ...old, status, priority, draft }
+      ? { ...old, ...times, status, priority, draft }
       : {
+          created: now,
+          ...times,
           id: rows[0].id + 1,
           name,
           subject,

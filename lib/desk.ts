@@ -1,6 +1,9 @@
 export const states = ["Open", "Pending", "Resolved"];
 export const levels = ["High", "Normal", "Low"];
 export type Ticket = {
+  created?: number;
+  updated?: number;
+  resolved?: number;
   id: number;
   name: string;
   subject: string;
@@ -75,6 +78,15 @@ export const seed: Ticket[] = examples.map(([name, subject, body], i) => ({
   name,
   subject,
   body,
+  created:
+    Date.now() -
+    [1, 4, 9, 28, 39, 68, 88, 110, 144, 202, 281, 490][i] * 3600000,
+  updated:
+    Date.now() - [1, 4, 9, 28, 39, 7, 88, 110, 52, 202, 281, 172][i] * 3600000,
+  resolved: [5, 8, 11].includes(i)
+    ? Date.now() -
+      ({ 5: 7, 8: 52, 11: 172 } as Record<number, number>)[i] * 3600000
+    : undefined,
   id: 1042 - i,
   status: states[[0, 1, 0, 0, 1, 2, 0, 1, 2, 0, 0, 2][i]],
   priority: levels[[0, 1, 1, 0, 2, 2, 1, 2, 1, 1, 1, 2][i]],

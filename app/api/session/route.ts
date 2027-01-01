@@ -18,11 +18,20 @@ export async function POST(req: Request) {
   if (!configured())
     return error("Configure the desk password and session secret first.", 503);
   const password = typeof body.password === "string" ? body.password : "";
-  const user = equal(password, process.env.DESK_PASSWORD!)
-    ? "agent"
-    : viewerEnabled() && equal(password, process.env.VIEWER_PASSWORD!)
-      ? "viewer"
-      : null;
+  const demo =
+    process.env.NODE_ENV === "development" &&
+    process.env.DESK_STORAGE === "local" &&
+    process.env.LOCAL_DEMO === "1";
+  const user =
+    demo && body.demo === "agent"
+      ? "agent"
+      : demo && body.demo === "viewer" && viewerEnabled()
+        ? "viewer"
+        : equal(password, process.env.DESK_PASSWORD!)
+          ? "agent"
+          : viewerEnabled() && equal(password, process.env.VIEWER_PASSWORD!)
+            ? "viewer"
+            : null;
   if (!user) return error("Incorrect desk password.", 401);
   jar.set("relay", token(Date.now() + 8 * 3600000, user), {
     httpOnly: true,

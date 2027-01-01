@@ -1,4 +1,5 @@
 "use client";
+import { Bell, Moon, ChartNoAxesCombined } from "lucide-react";
 import Assistant from "./Assistant";
 import { downloadCSV } from "../lib/export";
 import Link from "next/link";
@@ -59,6 +60,7 @@ export default function Desk({ queue }: { queue: boolean }) {
   }, []);
   function choose(s: string) {
     filter(s);
+    document.querySelector(".tablePanel")?.scrollIntoView({ block: "start" });
     go(0);
     search("");
   }
@@ -104,6 +106,10 @@ export default function Desk({ queue }: { queue: boolean }) {
             <Inbox />
             Tickets
           </Link>
+          <Link href="/analytics">
+            <ChartNoAxesCombined />
+            Analytics
+          </Link>
         </nav>
         <button
           aria-label="Sign out"
@@ -120,11 +126,44 @@ export default function Desk({ queue }: { queue: boolean }) {
         </button>
       </aside>
       <main className="desk">
+        <div className="topline">
+          <button
+            onClick={() =>
+              document
+                .querySelector<HTMLInputElement>("input[name=search]")
+                ?.focus()
+            }
+          >
+            <Search /> Search tickets
+          </button>
+          <span>Agent</span>
+          <button
+            aria-label="Review priority alerts"
+            onClick={() => choose("urgent")}
+          >
+            <Bell />
+            {
+              rows.filter(
+                (t) => t.priority === "High" && t.status !== "Resolved",
+              ).length
+            }
+          </button>
+          <button
+            aria-label="Toggle theme"
+            onClick={() => {
+              document.documentElement.classList.toggle("night");
+              localStorage.setItem("theme", document.documentElement.className);
+            }}
+          >
+            <Moon />
+          </button>
+        </div>
         <header>
           <div>
             <p className="eyebrow">SUPPORT DESK</p>
             <h1>{queue ? "All tickets" : "Overview"}</h1>
           </div>
+          <Assistant />
           <button
             className="primary"
             disabled={!!busy || !data}
@@ -134,24 +173,6 @@ export default function Desk({ queue }: { queue: boolean }) {
             New ticket
           </button>
         </header>
-        <div className="reports">
-          <Link href="/analytics">Analytics</Link>
-          <a href="/Relay-Guide.pdf" download>
-            Guide (PDF)
-          </a>
-          <button
-            disabled={!!busy || !list.length}
-            onClick={() => downloadCSV(list)}
-          >
-            Export CSV
-          </button>
-          <button
-            disabled={!!busy || !list.length}
-            onClick={() => window.print()}
-          >
-            Print / PDF
-          </button>
-        </div>
         <section className="paper">
           <h1>Relay | Ticket report</h1>
           <p>
@@ -180,7 +201,14 @@ export default function Desk({ queue }: { queue: boolean }) {
         </section>
         {!edit && alert}
         <div role="status">{note || (!edit && busy ? busy + "…" : "")}</div>
-        {data && !queue && <Summary rows={rows} choose={choose} />}
+        {data && !queue && (
+          <Summary
+            key={data.revision}
+            rows={rows}
+            choose={choose}
+            open={open}
+          />
+        )}
         <section className="panel tablePanel">
           <div className="tools">
             <h2>Ticket queue</h2>
@@ -310,6 +338,23 @@ export default function Desk({ queue }: { queue: boolean }) {
             </button>
           </footer>
         </section>
+        <div className="reports">
+          <a href="/Relay-Guide.pdf" download>
+            Guide (PDF)
+          </a>
+          <button
+            disabled={!!busy || !list.length}
+            onClick={() => downloadCSV(list)}
+          >
+            Export CSV
+          </button>
+          <button
+            disabled={!!busy || !list.length}
+            onClick={() => window.print()}
+          >
+            Print / PDF
+          </button>
+        </div>
       </main>
       <dialog
         aria-labelledby="editor"
@@ -332,8 +377,10 @@ export default function Desk({ queue }: { queue: boolean }) {
                   }),
                 );
                 close();
-                choose("");
-                order("Newest");
+                if (!edit.id) {
+                  choose("");
+                  order("Newest");
+                }
                 notify(edit.id ? "Changes saved." : "Ticket created.");
               });
             }}
@@ -449,7 +496,6 @@ export default function Desk({ queue }: { queue: boolean }) {
           </form>
         )}
       </dialog>
-      <Assistant />
     </div>
   );
 }

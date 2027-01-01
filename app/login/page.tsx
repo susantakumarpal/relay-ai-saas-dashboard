@@ -30,6 +30,33 @@ export default function Login() {
           <h1>Welcome back</h1>
           <p>Sign in to your support desk.</p>
         </div>
+        {process.env.NODE_ENV === "development" && (
+          <>
+            {["agent", "viewer"].map((role) => (
+              <button
+                key={role}
+                type="button"
+                disabled={busy}
+                className={role === "agent" ? "primary" : "demo"}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await request("session", { demo: role });
+                    location.replace(role === "agent" ? "/" : "/analytics");
+                  } catch {
+                    setError("Demo disabled. Use your desk password.");
+                    setBusy(false);
+                  }
+                }}
+              >
+                {role === "agent"
+                  ? "Open demo as agent"
+                  : "Explore as viewer · Read only"}
+              </button>
+            ))}
+            <small>OR USE YOUR WORKSPACE PASSWORD</small>
+          </>
+        )}
         <label>
           Desk password
           <input

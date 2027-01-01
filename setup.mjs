@@ -10,7 +10,7 @@ writeFileSync(
     randomBytes(15).toString("base64url") +
     "\nSESSION_SECRET=" +
     generate() +
-    "\nGEMINI_API_KEY=\nGEMINI_MODEL=gemini-3.1-flash-lite\nDESK_STORAGE=local\n",
+    "\nGEMINI_API_KEY=\nGEMINI_MODEL=gemini-3.1-flash-lite\nDESK_STORAGE=local\nLOCAL_DEMO=1\n",
   { flag: "wx", mode: 0o600 },
 );
 console.log("Local desk password (keep private):", password);

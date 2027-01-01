@@ -2,11 +2,11 @@
   position: fixed;
   bottom: 20px;
   right: 20px;
-  background: #103a30;
-  color: #cef294;
+  background: #382daa;
+  color: #ffffff;
   border-radius: 30px;
   padding: 13px 20px;
-  box-shadow: 0 5px 18px #103a3040;
+  box-shadow: 0 5px 18px #382daa40;
   z-index: 10;
 }
 .launch:hover,
@@ -25,7 +25,7 @@
   height: min(590px, 92dvh);
   background: white;
   border-radius: 20px;
-  box-shadow: 0 12px 48px #103a3033;
+  box-shadow: 0 12px 48px #382daa33;
 }
 .window[open] {
   display: flex;
@@ -39,8 +39,8 @@
   padding: 14px 20px;
 }
 .top {
-  background: #103a30;
-  color: #cef294;
+  background: #382daa;
+  color: #ffffff;
 }
 .top h2 {
   margin-right: auto;
@@ -50,7 +50,7 @@
   min-width: 36px;
 }
 .stats {
-  background: #e9f5da;
+  background: #efedff;
   padding: 12px 18px;
   font-size: 13px;
   font-weight: 600;
@@ -103,7 +103,7 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: #103a30;
+  background: #382daa;
   color: white;
 }
 .note {
@@ -129,3 +129,9 @@
     display: none !important;
   }
 }
+
+.launch { background: #382daa; border: 1px solid #49775f; box-shadow: 0 8px 28px #382daa40; }
+.window { padding: 0; overflow: hidden; }
+.top { padding: 18px 20px; }
+.chip:hover { background: #edf7ef; }
+@media (max-width: 540px) { .launch { top: 72px; bottom: auto; right: 12px; padding: 8px 12px; } :global(.shell):has(.launch) :global(.desk), :global(main):has(.launch) { padding-top: 64px; } }
