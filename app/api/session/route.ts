@@ -16,6 +16,10 @@ export async function POST(req: Request) {
     jar.delete("relay");
     return Response.json({ ok: true });
   }
+  console.log("Environment check", {
+  passwordConfigured: (process.env.DESK_PASSWORD?.length ?? 0) >= 12,
+  sessionConfigured: (process.env.SESSION_SECRET?.length ?? 0) >= 32,
+});
   if (!configured())
     return error("Configure the desk password and session secret first.", 503);
   const password = typeof body.password === "string" ? body.password : "";
