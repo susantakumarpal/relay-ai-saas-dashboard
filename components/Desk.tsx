@@ -306,7 +306,8 @@ export default function Desk({ queue }: { queue: boolean }) {
                     </span>
                   </td>
                   <td>
-                    <ChevronRight />
+                    
+<ChevronRight />
                   </td>
                 </tr>
               ))}
@@ -493,6 +494,34 @@ export default function Desk({ queue }: { queue: boolean }) {
             <button className="primary" disabled={!!busy}>
               {edit.id ? "Save changes" : "Create ticket"}
             </button>
+            {edit.id > 0 && (
+  <button
+    type="button"
+    className="text-red-600 hover:text-red-800"
+    disabled={!!busy}
+    onClick={() => {
+      if (!window.confirm(`Delete ticket #${edit.id}?`))
+        return;
+
+      void run("Deleting", async () => {
+        setData(
+          await request(
+            "tickets",
+            {
+              id: edit.id,
+              revision: data?.revision,
+            },
+            "DELETE"
+          )
+        );
+        close();
+        notify("Ticket deleted successfully.");
+      });
+    }}
+  >
+    Delete Ticket
+  </button>
+)}
           </form>
         )}
       </dialog>

@@ -1,9 +1,13 @@
-export async function request(path: string, data?: unknown) {
+export async function request(
+  path: string,
+  data?: unknown,
+  method: "POST" | "DELETE" = "POST"
+) {
   const res = await fetch(
     "/api/" + path,
     data
       ? {
-          method: "POST",
+          method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         }

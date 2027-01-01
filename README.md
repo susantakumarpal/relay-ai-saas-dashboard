@@ -1,6 +1,8 @@
 # Relay | AI-assisted support desk
 
-Relay gives a small support team one password-protected queue for triage and reply review. It starts with 12 fictional tickets. You can add tickets, prioritize, search, sort, paginate, save drafts and mark issues resolved. The AI proposes text. A person decides what to keep.
+Relay gives a small support team one password-protected queue for triage and reply review. It starts with 12 fictional tickets. You can add tickets, prioritize, search, sort, paginate, save drafts and mark issues resolved.
+Agents can also delete existing tickets from the edit dialog after confirmation.
+The AI proposes text. A person decides what to keep.
 
 [Overview](docs/overview-1440.png) · [Guide](public/Relay-Guide.pdf) · [Walkthrough](docs/Walkthrough.mp4)
 
@@ -35,6 +37,7 @@ Tests use an isolated local test file, generated credentials and no live AI key.
 On a clean local install run node setup.mjs once, then npm run dev. For a local production preview add PUBLIC_DEMO=1 to .env.local before starting the built app. Restart after edits. Do not commit .env.local.
 
 - Open demo as agent starts a new sample desk. Create or resolve a fictional ticket, reload to check it, export a filtered CSV and try Ask AI. Sign out and enter again for fresh samples.
+- Open an existing ticket and select Delete Ticket. Cancel to keep it or confirm to remove it. Refresh the page to verify deletion and check the updated dashboard counts.
 - Explore as viewer opens read-only sample analytics. The viewer cannot read individual tickets or request AI.
 - Sign in uses the private role password. Use separate browser profiles for concurrent review because tabs share cookies.
 - Each demo login gets an independent signed scope for up to eight hours. Saved samples occupy up to 2,048 reusable slots. Expired records may remain until overwritten. Do not use personal data. If space is busy, sign in to a fresh demo. Sign-out clears the browser cookie without deleting stored records.
@@ -46,6 +49,7 @@ On a clean local install run node setup.mjs once, then npm run dev. For a local 
 - components/Desk.tsx owns interaction state and native modal forms. Summary displays live counts. request.ts centralizes fetch errors and expired sessions. lib/desk.ts holds shared validation and selectors. Tailwind handles layout utilities alongside reusable CSS in app/globals.css.
 - POST /api/session issues an eight-hour signed HttpOnly cookie. Send a JSON password to sign in or logout set to true to clear it. lib/auth.ts checks the signature and expiry on every protected route. proxy.ts applies a per-request script nonce.
 - GET /api/tickets returns rows and revision. POST accepts ticket and revision. Set id to zero to create. Existing edits only update status, priority and draft. A stale revision yields 409. Copy unsaved text before closing and refreshing. lib/store.ts uses conditional writes on Netlify Blobs or a local development file.
+- DELETE /api/tickets accepts a ticket ID and revision. Only agents can delete tickets. The API validates the ID, checks for revision conflicts and persists the updated queue.
 - POST /api/draft accepts a saved ticket ID. The server retrieves the message and subject and calls Gemini generateContent. The browser receives only a draft or a safe error. See docs/AI.md.
 
 ## GitHub and Netlify
@@ -60,14 +64,14 @@ git push -u origin main
 1. In Netlify import the repository, select main and leave the base at the repository root. netlify.toml sets Node 24, npm run build and .next. Use the Next.js runtime with functions. A static drag-and-drop upload will omit the API.
 2. Set these environment variables in Netlify for the production runtime including Functions. Keep secrets out of netlify.toml and preview builds. Generate two independent values with a password manager. Avoid reusing your local password.
 
-| Name | Production value |
-| --- | --- |
-| PUBLIC_DEMO | 1 for evaluator access, 0 to disable |
-| DESK_STORAGE | blobs |
-| DESK_PASSWORD | Random private desk password, at least 20 characters |
-| SESSION_SECRET | Independent random secret, at least 32 characters |
-| GEMINI_API_KEY | Private Gemini project key with available quota |
-| GEMINI_MODEL | gemini-3.1-flash-lite or another enabled compatible model |
+| Name           | Production value                                          |
+| -------------- | --------------------------------------------------------- |
+| PUBLIC_DEMO    | 1 for evaluator access, 0 to disable                      |
+| DESK_STORAGE   | blobs                                                     |
+| DESK_PASSWORD  | Random private desk password, at least 20 characters      |
+| SESSION_SECRET | Independent random secret, at least 32 characters         |
+| GEMINI_API_KEY | Private Gemini project key with available quota           |
+| GEMINI_MODEL   | gemini-3.1-flash-lite or another enabled compatible model |
 
 3. Deploy after configuring the variables. Redeploy after changing them. GitHub Actions runs tests on push and pull request. Netlify handles deployment on connected branch pushes. Require passing checks before merging to main in GitHub if you need a release gate.
 4. Follow docs/CHECKS.md on the live domain. Share the public URL and GitHub link with evaluators. Use Open demo as agent for review. Never give reviewers your desk credentials. Keep repository secrets and provider credentials private.

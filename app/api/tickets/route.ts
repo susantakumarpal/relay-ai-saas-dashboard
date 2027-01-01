@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       : {
           created: now,
           ...times,
-          id: rows[0].id + 1,
+          id: (rows[0]?.id ?? 0) + 1,
           name,
           subject,
           body: message,
@@ -64,6 +64,39 @@ export async function POST(req: Request) {
       ))
     )
       return conflict();
+    return GET();
+  } catch {
+    return failure();
+  }
+}
+export async function DELETE(req: Request) {
+  const user = await role();
+
+  if (user === "viewer")
+    return error("Agent access required.", 403);
+
+  if (!user)
+    return error("Sign in again.", 401);
+
+  const body = await input(req).catch(() => null);
+
+  if (!Number.isSafeInteger(body?.id) || body.id <= 0)
+    return error("Invalid ticket ID.", 400);
+
+  try {
+    const { rows, revision } = await read();
+
+    if (revision !== body.revision)
+      return conflict();
+
+    const updated = rows.filter((t) => t.id !== body.id);
+
+    if (updated.length === rows.length)
+      return error("Ticket not found.", 404);
+
+    if (!(await save(updated, revision)))
+      return conflict();
+
     return GET();
   } catch {
     return failure();
