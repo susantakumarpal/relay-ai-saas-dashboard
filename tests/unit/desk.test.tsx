@@ -24,7 +24,9 @@ it("validates content and status", () => {
 it("shows active priorities and applies clicked filter", () => {
   const choose = vi.fn();
   render(<Summary rows={seed} choose={choose} />);
-  fireEvent.click(screen.getByText("Open"));
+  fireEvent.click(screen.getByLabelText("Filter Open"));
   expect(choose).toHaveBeenCalledWith("Open");
-  expect(screen.getByText("2 high priority")).toBeTruthy();
+  expect(screen.getByLabelText("Filter High priority").textContent).toContain(
+    "2",
+  );
 });

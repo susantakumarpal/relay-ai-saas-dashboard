@@ -62,7 +62,7 @@ for (const width of [1440, 820, 375]) {
     await page.getByLabel("Message").fill("Where can I find settings?");
     await button("Create ticket").click();
     await expect(button("Example " + width)).toBeVisible();
-    await page.getByRole("link", { name: "Tickets" }).click();
+    await page.getByRole("link", { name: "Tickets", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "All tickets" }),
     ).toBeVisible();
@@ -140,4 +140,40 @@ test("filtered export, analytics and missing provider", async ({ page }) => {
   await expect(
     page.getByRole("alert").filter({ hasText: "AI unavailable" }),
   ).toBeVisible();
+});
+test("overview connects time ranges, filters, briefing and saved edits", async ({
+  page,
+}) => {
+  rmSync(".data/test.json", { force: true });
+  expect(
+    (
+      await page.request.post("/api/session", { data: { demo: "agent" } })
+    ).status(),
+  ).toBe(401);
+  await page.request.post("/api/session", {
+    data: { password: process.env.TEST_DESK_PASS },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "7D", exact: true }).click();
+  await expect(page.locator(".plots svg")).toHaveAttribute(
+    "aria-label",
+    /^7 days/,
+  );
+  await page.getByText("Bar", { exact: true }).click();
+  await expect(page.locator(".plots rect")).toHaveCount(16);
+  await page.getByText("Generate briefing").click();
+  await expect(page.getByText(/AI unavailable/)).toBeVisible();
+  await page.getByLabel("Filter High priority").click();
+  await expect(page.locator(".tablePanel tbody tr")).toHaveCount(2);
+  await page.locator(".tablePanel tbody button").first().click();
+  await page.getByRole("dialog").getByLabel("Status").selectOption("Resolved");
+  await page.getByText("Save changes").click();
+  await expect(page.getByLabel("Filter Resolved").locator("strong")).toHaveText(
+    "4",
+  );
+  await expect(page.locator(".tablePanel tbody tr")).toHaveCount(1);
+  await page.getByLabel("Toggle theme").click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/night/);
+  await expect(page.locator(".donut strong")).toHaveText("12");
 });
