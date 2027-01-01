@@ -28,12 +28,21 @@ export async function load<T>(key: string) {
   }
 
   const start = Date.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
   console.info("Relay: Blob read started");
 
   try {
-    const value = await store().getWithMetadata(key, {
-      type: "json",
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error("Blob read timeout"));
+      }, 8000);
     });
+
+    const value = await Promise.race([
+      store().getWithMetadata(key, { type: "json" }),
+      timeout,
+    ]);
 
     console.info("Relay: Blob read completed", {
       durationMs: Date.now() - start,
@@ -42,12 +51,20 @@ export async function load<T>(key: string) {
     return value
       ? { data: value.data as T, revision: value.etag! }
       : null;
+
   } catch (error) {
     console.error("Relay: Blob read failed", {
       durationMs: Date.now() - start,
-      errorType: error instanceof Error ? error.name : "Unknown",
+      reason:
+        error instanceof Error &&
+        error.message === "Blob read timeout"
+          ? "Timeout"
+          : "Storage error",
     });
+
     throw error;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 export async function put(key: string, rows: unknown, revision: string) {
